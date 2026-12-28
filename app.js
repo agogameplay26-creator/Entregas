@@ -1,5 +1,5 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword as entrar,createUserWithEmailAndPassword as criar,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword as entrar,createUserWithEmailAndPassword as criar,signOut,onAuthStateChanged,sendEmailVerification,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import{getFirestore,doc,setDoc,updateDoc,addDoc,collection,query,where,onSnapshot}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAHQrGZmvalefHtJAAN8CrL8ww1vCah7jo",authDomain:"entregas-9c393.firebaseapp.com",projectId:"entregas-9c393",appId:"1:859920840964:web:c526f1982489b5d43a7851"},document.body.dataset.app);
 const auth=getAuth(app),db=getFirestore(app),T=document.body.dataset.app;
@@ -16,25 +16,29 @@ document.head.querySelector('style').textContent=`:root{color-scheme:light}body{
 h1{margin:0 -16px 16px;padding:22px 16px;background:#14213d;color:#fff;font-size:1.35rem;border-bottom:4px solid #ffc400}h2{font-size:1.05rem;margin:24px 0 8px}
 input,select{font:inherit;width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border:1px solid #cfd6e0;border-radius:12px;background:#fff;color:#17222e}
 button{font:inherit;font-weight:700;width:100%;padding:15px;margin-top:10px;border:0;border-radius:12px;background:#ffc400;color:#14213d}button:disabled{opacity:.5}
-button[data-a=sair],button[data-a=criar],button[data-a=aba]{background:#fff;border:1px solid #cfd6e0}button[data-a=sair]{margin-top:32px;color:#a32626}
+button[data-a=sair],button[data-a=modo],button[data-a=reenviar],button[data-a=aba]{background:#fff;border:1px solid #cfd6e0}button[data-a=sair]{margin-top:32px;color:#a32626}
 button[data-a=aba]{width:50%;border-radius:0;margin:0}button[data-a=aba].on{background:#14213d;color:#fff}
 label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margin:0 6px 0 0}
 .c{background:#fff;border:1px solid #e2e7ee;border-radius:16px;padding:16px;margin-top:10px}small{color:#5b6878}
 .preco{font-size:1.5rem;font-weight:800;margin:6px 0}.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#fff0b8}.st.aceito{background:#d5e6ff}.st.entregue{background:#d3f2dc}
-#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;padding:14px;border-radius:12px;background:#14213d;color:#fff}#msg:empty{display:none}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;padding:14px;border-radius:12px;background:#14213d;color:#fff}#msg:empty{display:none}button[data-a=esqueci]{background:none;text-decoration:underline}
 .boas{padding:12px 0 4px;text-align:center}.boas h2{font-size:1.4rem;margin:8px 0}.centro{text-align:center}
 .foto{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:8px auto;display:flex;align-items:center;justify-content:center;background:#eef1f5;color:#5b6878;border:3px solid #ffc400}
 .mini{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px}
 .arq{padding:12px;border:2px dashed #cfd6e0;border-radius:12px;font-weight:700}.arq input{display:none}`;
 
-let logo='';
+let logo='',modo='entrar';
+auth.languageCode='pt-BR';
 const TITULO=document.querySelector('h1').textContent;
 const img=(u,c)=>String(u||'').startsWith('data:image/')?`<img class="${c}" src="${E(u)}" alt="">`:'';
 document.addEventListener('change',e=>{if(e.target.id!='logo'||!e.target.files[0])return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const m=Math.min(i.width,i.height),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,200,200);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,200,200);logo=c.toDataURL('image/jpeg',.8);$('previa').innerHTML=img(logo,'foto');URL.revokeObjectURL(i.src)};i.onerror=()=>say('Não consegui abrir essa imagem.');i.src=URL.createObjectURL(e.target.files[0])});
 
 function tela(){
 document.querySelector('h1').innerHTML=T=='loja'&&uid&&eu?.tipo=='loja'?img(eu.logo,'mini')+E(eu.nome):E(TITULO);
-if(!uid)return $('v').innerHTML=`<div class="boas"><h2>${{loja:'Sua loja, entregas em um toque',motoboy:'Faça entregas na sua cidade',admin:'Painel do administrador'}[T]}</h2><small>Entre ou crie sua conta.</small></div><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)">${btn('entrar','','Entrar')}${T!='admin'?btn('criar','','Criar conta'):''}`;
+if(!uid){const antes=$('email')?.value||'',novo=modo=='criar'&&T!='admin';
+$('v').innerHTML=`<div class="boas"><h2>${{loja:'Sua loja, entregas em um toque',motoboy:'Faça entregas na sua cidade',admin:'Painel do administrador'}[T]}</h2><small>${novo?'Crie sua conta':'Entre na sua conta'}</small></div><div class="c"><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)">${novo?'<input id="senha2" type="password" placeholder="Repita a senha">':''}<label><input type="checkbox" id="ver">Mostrar senha</label>${novo?btn('criar','','Criar conta'):btn('entrar','','Entrar')+btn('esqueci','','Esqueci minha senha')}</div>`+(T=='admin'?'':btn('modo','',novo?'Já tenho conta':'Criar conta nova'));
+$('email').value=antes;$('ver').onchange=e=>document.querySelectorAll('#senha,#senha2').forEach(c=>c.type=e.target.checked?'text':'password');return}
+if(T!='admin'&&!auth.currentUser.emailVerified)return $('v').innerHTML=`<div class="c centro"><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${E(auth.currentUser.email)}</b>. Toque nele e volte aqui. Olhe também o spam.</p>${btn('verificado','','Já confirmei')}${btn('reenviar','','Enviar de novo')}</div>`+btn('sair','','Sair');
 if(T=='admin')return $('v').innerHTML=`<p><small>Seu ID: ${E(uid)}</small></p><h2>Entregas</h2><div id="resumo"></div><h2>Cadastros</h2><div id="lista"></div><h2>Recargas</h2><div id="recs"></div><input id="chave" placeholder="Sua chave Pix">${btn('salvarpix','','Salvar Pix')}<h2>Preços</h2><div id="precos"></div><input id="bn" placeholder="Bairro"><input id="bp" type="number" placeholder="Preço (R$)"><input id="bt" type="number" placeholder="Sua taxa (R$)">${btn('bairro','','Salvar bairro')}${btn('sair','','Sair')}`;
 if(!eu){if(T=='loja')return $('v').innerHTML='<div class="c centro"><h2>Cadastre sua loja</h2><div id="previa">'+(img(logo,'foto')||'<div class="foto">Sua logo</div>')+'</div><label class="arq">Escolher foto da logo<input id="logo" type="file" accept="image/*"></label><input id="nome" placeholder="Nome da lanchonete ou loja"><input id="fone" type="tel" placeholder="WhatsApp com DDD">'+btn('salvar','','Enviar cadastro')+'</div>'+btn('sair','','Sair');
 let h='<h2>Complete o cadastro</h2><input id="nome" placeholder="'+(T=='loja'?'Nome da loja':'Seu nome')+'"><input id="fone" placeholder="WhatsApp">';
@@ -68,7 +72,11 @@ recarregar:async()=>{const v=+V('valor');if(!(v>0))return say('Digite o valor pa
 confirmar:id=>updateDoc(doc(db,'recargas',id),{ok:true}),
 salvarpix:async()=>{if(!V('chave'))return say('Digite a chave.');await setDoc(doc(db,'config','pix'),{k:V('chave')});$('chave').value='';say('Pix salvo.')},
 entrar:()=>entrar(auth,V('email'),V('senha')),
-criar:()=>criar(auth,V('email'),V('senha')),
+criar:async()=>{if($('senha').value!=$('senha2').value)return say('As senhas não são iguais.');const c=await criar(auth,V('email'),$('senha').value);await sendEmailVerification(c.user);say('Enviamos o link de confirmação.')},
+modo:()=>{modo=modo=='criar'?'entrar':'criar';tela()},
+esqueci:async()=>{if(!V('email'))return say('Digite seu e-mail primeiro.');await sendPasswordResetEmail(auth,V('email'));say('Se esse e-mail tiver conta, chegará um link para trocar a senha.')},
+reenviar:async()=>{await sendEmailVerification(auth.currentUser);say('E-mail enviado.')},
+verificado:async()=>{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return say('Ainda não confirmado. Toque no link do e-mail.');await auth.currentUser.getIdToken(true);tela()},
 sair:()=>signOut(auth),
 salvar:()=>{const u={nome:V('nome'),fone:V('fone'),tipo:T,ok:false,veiculo:'',cnh:''};if(T=='motoboy'){u.veiculo=V('vei');u.cnh=u.veiculo=='Moto'?V('cnh'):'';if(!$('ac').checked||(u.veiculo=='Moto'&&!u.cnh))return say('Preencha a CNH e marque a declaração.')}if(!u.nome||!u.fone)return say('Preencha nome e WhatsApp.');if(T=='loja'){if(!logo)return say('Escolha a foto da logo.');u.logo=logo}return setDoc(doc(db,'users',uid),u)},
 chamar:async()=>{const i=+V('area'),a=areas[i];if(!a||!V('end'))return say('Preencha o endereço.');await addDoc(collection(db,'pedidos'),{loja:uid,lojaNome:eu.nome,logo:eu.logo||'',end:V('end'),area:i,areaNome:a.n,p:a.p,t:a.t,st:'aberto',boy:'',boyNome:'',q:Date.now()});$('end').value='';say('Chamado enviado.')},
