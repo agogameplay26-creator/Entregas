@@ -37,19 +37,25 @@ const TITULO=document.querySelector('h1').textContent;
 const img=(u,c)=>String(u||'').startsWith('data:image/')?`<img class="${c}" src="${E(u)}" alt="">`:'';
 document.addEventListener('change',e=>{if(e.target.id!='logo'||!e.target.files[0])return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const m=Math.min(i.width,i.height),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,200,200);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,200,200);logo=c.toDataURL('image/jpeg',.8);$('previa').innerHTML=img(logo,'foto');URL.revokeObjectURL(i.src)};i.onerror=()=>say('Não consegui abrir essa imagem.');i.src=URL.createObjectURL(e.target.files[0])});
 
+const sec2=t=>`<h2>${t}</h2>`;
+const dados=()=>T=='loja'?sec2('Sua loja')+'<div id="previa">'+(img(logo,'foto')||'<div class="foto">Sua logo</div>')+'</div><label class="arq">Escolher foto da logo<input id="logo" type="file" accept="image/*"></label><input id="nome" placeholder="Nome da lanchonete ou loja"><input id="fone" type="tel" placeholder="WhatsApp com DDD"><input id="ender" placeholder="Endereço da loja (rua, número, bairro)">':sec2('Seus dados')+'<input id="nome" placeholder="Nome completo"><input id="fone" type="tel" placeholder="WhatsApp com DDD">'+sec2('Seu veículo')+'<select id="vei"><option>Moto</option><option>Bicicleta</option></select><input id="cnh" placeholder="CNH (só para moto)"><label><input type="checkbox" id="ac"> Não vou trabalhar sob efeito de álcool ou drogas e respondo pela minha condução. Se for de moto, tenho 21 anos, 2 anos de categoria A, curso de motofrete e colete.</label>';
+function ler(){const u={nome:V('nome'),fone:V('fone'),tipo:T,ok:false,veiculo:'',cnh:''};
+if(!u.nome||u.fone.replace(/\D/g,'').length<10){say('Preencha o nome e o WhatsApp com DDD.');return}
+if(T=='loja'){u.logo=logo;u.ender=V('ender');if(!logo||!u.ender){say('Coloque a logo e o endereço da loja.');return}}
+else{u.veiculo=V('vei');u.cnh=u.veiculo=='Moto'?V('cnh'):'';if(!$('ac').checked||(u.veiculo=='Moto'&&!u.cnh)){say('Preencha a CNH e marque a declaração.');return}}
+return u}
+
 function tela(){
 document.querySelector('h1').innerHTML=T=='loja'&&uid&&eu?.tipo=='loja'?img(eu.logo,'mini')+E(eu.nome):E(TITULO);
 if(!uid){const antes=$('email')?.value||'',novo=modo=='criar'&&T!='admin';
-$('v').innerHTML=`<div class="boas"><h2>${{loja:'Sua loja, entregas em um toque',motoboy:'Faça entregas na sua cidade',admin:'Painel do administrador'}[T]}</h2><small>${novo?'Crie sua conta':'Entre na sua conta'}</small></div><div class="c"><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)">${novo?'<input id="senha2" type="password" placeholder="Repita a senha">':''}<label><input type="checkbox" id="ver">Mostrar senha</label>${novo?btn('criar','','Criar conta'):btn('entrar','','Entrar')+btn('esqueci','','Esqueci minha senha')}</div>`+(T=='admin'?'':btn('modo','',novo?'Já tenho conta':'Criar conta nova'));
+$('v').innerHTML=novo?`<div class="c">${dados()}<h2>Acesso</h2><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><input id="senha2" type="password" placeholder="Repita a senha"><label><input type="checkbox" id="ver">Mostrar senha</label>${btn('criar','','Criar minha conta')}</div>`+btn('modo','','← Voltar'):`<div class="boas"><h2>${{loja:'Sua loja, entregas em um toque',motoboy:'Faça entregas na sua cidade',admin:'Painel do administrador'}[T]}</h2><small>Entre na sua conta</small></div><div class="c"><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha"><label><input type="checkbox" id="ver">Mostrar senha</label>${btn('entrar','','Entrar')}${btn('esqueci','','Esqueci minha senha')}</div>`+(T=='admin'?'':btn('modo','','Criar conta'));
+window.scrollTo(0,0);
 $('email').value=antes;$('ver').onchange=e=>document.querySelectorAll('#senha,#senha2').forEach(c=>c.type=e.target.checked?'text':'password');return}
 if(T!='admin'&&!auth.currentUser.emailVerified)return $('v').innerHTML=`<div class="c centro"><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${E(auth.currentUser.email)}</b>. Toque nele e volte aqui. Olhe também o spam.</p>${btn('verificado','','Já confirmei')}${btn('reenviar','','Enviar de novo')}</div>`+btn('sair','','Sair');
 const barra=l=>{if(!l.some(a=>a[0]==aba))aba=l[0][0];return '<nav>'+l.map(([k,n])=>btn('aba',k,n+'<i class="bola" id="b_'+k+'"></i>')).join('')+'</nav>'};
 const sec=(k,h)=>`<section data-s="${k}">${h}</section>`;
 if(T=='admin'){$('v').innerHTML=barra([['ent','Entregas'],['lojas','Lojas'],['moto','Motoboys'],['rec','Recargas'],['pre','Preços']])+sec('ent','<div id="resumo"></div>'+btn('limpar','','Apagar todas as entregas e recargas'))+sec('lojas','<div id="lista"></div>')+sec('moto','<div id="moto"></div>')+sec('rec','<input id="chave" placeholder="Sua chave Pix">'+btn('salvarpix','','Salvar Pix')+'<div id="recs"></div>')+sec('pre','<div id="precos"></div><input id="bn" placeholder="Bairro"><input id="bp" type="number" placeholder="Preço (R$)"><input id="bt" type="number" placeholder="Sua taxa (R$)">'+btn('bairro','','Salvar bairro'))+`<p><small>Seu ID: ${E(uid)}</small></p>`+btn('sair','','Sair');return draw()}
-if(!eu){if(T=='loja')return $('v').innerHTML='<div class="c centro"><h2>Cadastre sua loja</h2><div id="previa">'+(img(logo,'foto')||'<div class="foto">Sua logo</div>')+'</div><label class="arq">Escolher foto da logo<input id="logo" type="file" accept="image/*"></label><input id="nome" placeholder="Nome da lanchonete ou loja"><input id="fone" type="tel" placeholder="WhatsApp com DDD">'+btn('salvar','','Enviar cadastro')+'</div>'+btn('sair','','Sair');
-let h='<h2>Complete o cadastro</h2><input id="nome" placeholder="'+(T=='loja'?'Nome da loja':'Seu nome')+'"><input id="fone" placeholder="WhatsApp">';
-if(T=='motoboy')h+='<select id="vei"><option>Moto</option><option>Bicicleta</option></select><input id="cnh" placeholder="CNH (só para moto)"><label><input type="checkbox" id="ac"> Não vou trabalhar sob efeito de álcool ou drogas e respondo pela minha condução. Se for de moto, tenho 21 anos, 2 anos de categoria A, curso de motofrete e colete.</label>';
-return $('v').innerHTML=h+btn('salvar','','Enviar')+btn('sair','','Sair')}
+if(!eu)return $('v').innerHTML='<div class="c"><h2>Complete o cadastro</h2>'+dados()+btn('salvar','','Enviar cadastro')+'</div>'+btn('sair','','Sair');
 if(eu.tipo!=T)return $('v').innerHTML=card('Essa conta é de outro app.')+btn('sair','','Sair');
 if(!eu.ok)return $('v').innerHTML=card('Cadastro em análise. Aguarde a aprovação.')+btn('sair','','Sair');
 $('v').innerHTML=(T=='loja'?barra([['novo','Chamar'],['ent','Entregas'],['rec','Recarga']])+sec('novo','<div class="c"><input id="end" placeholder="Endereço da entrega"><select id="area"></select>'+btn('chamar','','Chamar entregador')+'</div>')+sec('ent','<div id="lista"></div>')+sec('rec','<div id="saldo"></div><div id="pix"></div>'+btn('copiar','','Copiar chave Pix')+'<input id="valor" type="number" placeholder="Valor pago (R$)">'+btn('recarregar','','Já paguei')+'<div id="hist"></div>'):barra([['disp','Disponíveis'],['ent','Minhas corridas']])+sec('disp','<div id="disp"></div>')+sec('ent','<div id="lista"></div>'))+btn('sair','','Sair');
@@ -68,7 +74,7 @@ avisos();
 document.querySelectorAll('[data-s]').forEach(e=>e.hidden=e.dataset.s!=aba);
 document.querySelectorAll('[data-a=aba]').forEach(b=>b.classList.toggle('on',b.dataset.i==aba));
 const l=Object.values(ped).sort((a,b)=>b.q-a.q);
-const info=p=>`<span class="st ${E(p.st)}">${{aberto:'Aguardando',aceito:'Em entrega',entregue:'Entregue'}[p.st]}</span><div class="preco">${img(p.logo,'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}<br><small>${E(p.lojaNome)}${p.boyNome?' · Entregador: '+E(p.boyNome):''}</small>`;
+const info=p=>`<span class="st ${E(p.st)}">${{aberto:'Aguardando',aceito:'Em entrega',entregue:'Entregue'}[p.st]}</span><div class="preco">${img(p.logo,'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}<br><small>${p.coleta?'Retirar em: '+E(p.coleta)+'<br>':''}${E(p.lojaNome)}${p.boyNome?' · Entregador: '+E(p.boyNome):''}</small>`;
 const s=$('area');if(s){const v=s.value;s.innerHTML=areas.map((a,i)=>`<option value="${i}">${E(a.n)}: ${R(a.p)}</option>`).join('');if(v)s.value=v}
 if($('precos'))$('precos').innerHTML=areas.map(a=>card(`${E(a.n)}: ${R(a.p)} (sua taxa ${R(a.t)})`)).join('');
 if($('resumo'))$('resumo').innerHTML=card('Sua receita: <b>'+R(l.filter(p=>p.st=='entregue').reduce((n,p)=>n+p.t,0))+'</b>')+l.map(p=>card(info(p)+btn('apagarP',p.id,'Apagar'))).join('');
@@ -80,7 +86,7 @@ if($('recs'))$('recs').innerHTML=(pix?card('Pix atual: '+E(pix)):'')+Object.valu
 if(!$('lista'))return;
 const um=p=>card(info(p)+(T=='motoboy'?`<br>Você recebe <b>${R(p.p-p.t)}</b>`+(p.st=='aberto'?btn('aceitar',p.id,'Aceitar corrida'):p.st=='aceito'?btn('entregar',p.id,'Marcar como entregue'):''):''));
 const grupo=(sts)=>sts.map(([st,titulo])=>{const g=l.filter(p=>p.st==st);return g.length?`<h2>${titulo} (${g.length})</h2>`+g.map(um).join(''):''}).join('')||card('Nenhum chamado no momento.');
-const pessoa=u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> ${E(u.veiculo)}<br>${E(u.fone)}${u.cnh?'<br>CNH '+E(u.cnh):''}${'<div class="linha">'+btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')+btn('apagarU',u.id,'Apagar')+'</div>'}`);
+const pessoa=u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> ${E(u.veiculo)}<br>${u.ender?E(u.ender)+'<br>':''}${E(u.fone)}${u.cnh?'<br>CNH '+E(u.cnh):''}${'<div class="linha">'+btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')+btn('apagarU',u.id,'Apagar')+'</div>'}`);
 if($('disp'))$('disp').innerHTML=grupo([['aberto','Disponíveis agora']]);
 const pessoas=t=>Object.values(users).filter(u=>u.tipo==t).sort((a,b)=>a.ok-b.ok).map(pessoa).join('')||card('Nenhum cadastro.');
 if($('moto'))$('moto').innerHTML=pessoas('motoboy');
@@ -96,14 +102,14 @@ recarregar:async()=>{const v=+V('valor');if(!(v>0))return say('Digite o valor pa
 confirmar:id=>updateDoc(doc(db,'recargas',id),{ok:true}),
 salvarpix:async()=>{if(!V('chave'))return say('Digite a chave.');await setDoc(doc(db,'config','pix'),{k:V('chave')});$('chave').value='';say('Pix salvo.')},
 entrar:()=>entrar(auth,V('email'),V('senha')),
-criar:async()=>{if($('senha').value!=$('senha2').value)return say('As senhas não são iguais.');const c=await criar(auth,V('email'),$('senha').value);await sendEmailVerification(c.user);say('Enviamos o link de confirmação.')},
+criar:async()=>{const u=ler();if(!u)return;const email=V('email'),senha=$('senha').value;if(senha!=$('senha2').value)return say('As senhas não são iguais.');const c=await criar(auth,email,senha);await setDoc(doc(db,'users',c.user.uid),u);await sendEmailVerification(c.user);modo='entrar';say('Conta criada! Confirme pelo link no seu e-mail.')},
 modo:()=>{modo=modo=='criar'?'entrar':'criar';tela()},
 esqueci:async()=>{if(!V('email'))return say('Digite seu e-mail primeiro.');await sendPasswordResetEmail(auth,V('email'));say('Se esse e-mail tiver conta, chegará um link para trocar a senha.')},
 reenviar:async()=>{await sendEmailVerification(auth.currentUser);say('E-mail enviado.')},
 verificado:async()=>{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return say('Ainda não confirmado. Toque no link do e-mail.');await auth.currentUser.getIdToken(true);tela()},
 sair:()=>signOut(auth),
-salvar:()=>{const u={nome:V('nome'),fone:V('fone'),tipo:T,ok:false,veiculo:'',cnh:''};if(T=='motoboy'){u.veiculo=V('vei');u.cnh=u.veiculo=='Moto'?V('cnh'):'';if(!$('ac').checked||(u.veiculo=='Moto'&&!u.cnh))return say('Preencha a CNH e marque a declaração.')}if(!u.nome||!u.fone)return say('Preencha nome e WhatsApp.');if(T=='loja'){if(!logo)return say('Escolha a foto da logo.');u.logo=logo}return setDoc(doc(db,'users',uid),u)},
-chamar:async()=>{const i=+V('area'),a=areas[i];if(!a||!V('end'))return say('Preencha o endereço.');await addDoc(collection(db,'pedidos'),{loja:uid,lojaNome:eu.nome,logo:eu.logo||'',end:V('end'),area:i,areaNome:a.n,p:a.p,t:a.t,st:'aberto',boy:'',boyNome:'',q:Date.now()});$('end').value='';say('Chamado enviado.')},
+salvar:()=>{const u=ler();if(u)return setDoc(doc(db,'users',uid),u)},
+chamar:async()=>{const i=+V('area'),a=areas[i];if(!a||!V('end'))return say('Preencha o endereço.');await addDoc(collection(db,'pedidos'),{loja:uid,lojaNome:eu.nome,logo:eu.logo||'',coleta:eu.ender||'',end:V('end'),area:i,areaNome:a.n,p:a.p,t:a.t,st:'aberto',boy:'',boyNome:'',q:Date.now()});$('end').value='';say('Chamado enviado.')},
 aceitar:async id=>{await updateDoc(doc(db,'pedidos',id),{st:'aceito',boy:uid,boyNome:eu.nome});say('Corrida aceita!')},
 entregar:id=>updateDoc(doc(db,'pedidos',id),{st:'entregue'}),
 aprovar:id=>updateDoc(doc(db,'users',id),{ok:!users[id].ok}),
