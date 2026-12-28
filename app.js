@@ -50,7 +50,7 @@ const pedidos = q => {
 };
 
 document.head.querySelector('style').textContent = `:root{color-scheme:light}body{margin:0 auto;max-width:480px;padding:0 16px 90px;background:transparent;color:#17222e;font:14px/1.45 system-ui,sans-serif}
-h1{margin:0 -16px 16px;padding:14px 16px;background:#14213d;color:#fff;font-size:1.15rem;border-bottom:4px solid #ffc400}h2{font-size:.95rem;margin:14px 0 4px}
+h1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px 16px;padding:14px 16px;background:#14213d;color:#fff;font-size:1.15rem;border-bottom:4px solid #ffc400}.h1-titulo{display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.engrenagem{flex:0 0 auto;width:38px;height:38px;margin:0;padding:0;border-radius:10px;background:rgba(255,255,255,.12);color:#ffc400;border:1px solid rgba(255,255,255,.22);font-size:1.15rem;line-height:1}.engrenagem:hover{background:rgba(255,255,255,.2)}.menu-topo{position:fixed;inset:0;z-index:20;background:rgba(11,17,32,.6);display:flex;align-items:flex-start;justify-content:center;padding:64px 16px 16px}.menu-topo[hidden]{display:none}.menu-caixa{width:100%;max-width:448px;background:#fff;color:#17222e;border-radius:14px;padding:14px;border:2px solid #14213d;box-shadow:0 12px 32px rgba(0,0,0,.35)}.menu-topo-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.menu-topo-hdr b{font-size:1rem;color:#14213d}.fechar-menu{width:auto;margin:0;padding:6px 12px;border-radius:8px;background:#eef1f5;color:#14213d}.sair-confirmar{background:#a32626 !important;color:#fff !important}h2{font-size:.95rem;margin:14px 0 4px}
 input,select{font:inherit;width:100%;box-sizing:border-box;padding:11px;margin-top:10px;border:1px solid #cfd6e0;border-radius:12px;background:#fff;color:#17222e}
 button{font:inherit;font-weight:700;width:100%;padding:11px;margin-top:8px;border:0;border-radius:12px;background:#ffc400;color:#14213d;cursor:pointer}button:disabled{opacity:.5}
 button[data-a=sair],button[data-a=modo],button[data-a=reenviar],button[data-a=copiar],button[data-a=copiarPix],button[data-a=copiarResumo],button[data-a=filtro]{background:#fff;border:1px solid #cfd6e0}
@@ -74,7 +74,7 @@ button[data-a=esqueci]{background:none;text-decoration:underline}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtro.on{background:#14213d;color:#fff;border-color:#14213d}
 .obs{font-size:.82rem;color:#334155;background:#f8fafc;border-left:3px solid #cbd5e1;padding:6px 8px;margin-top:6px;border-radius:4px}`;
 
-let logo = '', modo = 'entrar';
+let logo = '', modo = 'entrar', menuConfigAberto = false, confirmarSaida = false;
 auth.languageCode = 'pt-BR';
 const TITULO = document.querySelector('h1').textContent;
 const img = (u, c) => String(u || '').startsWith('data:image/') ? `<img class="${c}" src="${E(u)}" alt="">` : '';
@@ -124,7 +124,9 @@ function formPerfil() {
 }
 
 function tela() {
-  document.querySelector('h1').innerHTML = T == 'loja' && uid && eu?.tipo == 'loja' ? img(eu.logo, 'mini') + E(eu.nome) : E(TITULO);
+  const textoH1 = T == 'loja' && uid && eu?.tipo == 'loja' ? img(eu.logo, 'mini') + E(eu.nome) : E(TITULO);
+  const botaoEng = uid ? `<button type="button" class="engrenagem" data-a="abrirConfig" aria-label="Configurações e sair" title="Configurações">⚙</button>` : '';
+  document.querySelector('h1').innerHTML = `<span class="h1-titulo">${textoH1}</span>${botaoEng}`;
   if (!uid) {
     const antes = $('email')?.value || '', novo = modo == 'criar' && T != 'admin';
     $('v').innerHTML = novo
@@ -136,7 +138,7 @@ function tela() {
     return;
   }
   if (T != 'admin' && !auth.currentUser.emailVerified) {
-    return $('v').innerHTML = `<div class="c centro"><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${E(auth.currentUser.email)}</b>. Toque nele e volte aqui. Olhe também o spam.</p>${btn('verificado', '', 'Já confirmei')}${btn('reenviar', '', 'Enviar de novo')}</div>` + btn('sair', '', 'Sair');
+    return $('v').innerHTML = `<div class="c centro"><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${E(auth.currentUser.email)}</b>. Toque nele e volte aqui. Olhe também o spam.</p>${btn('verificado', '', 'Já confirmei')}${btn('reenviar', '', 'Enviar de novo')}</div>`;
   }
   const barra = l => {
     if (!l.some(a => a[0] == aba)) aba = l[0][0];
@@ -152,12 +154,12 @@ function tela() {
       sec('moto', '<div id="moto"></div>') +
       sec('rec', '<input id="chave" placeholder="Sua chave Pix">' + btn('salvarpix', '', 'Salvar Pix') + '<div id="recs"></div>') +
       sec('pre', '<div id="precos"></div><input id="bn" placeholder="Bairro"><input id="bp" type="number" step="0.01" placeholder="Valor completo da corrida (R$)"><input id="bt" type="number" step="0.01" placeholder="Sua taxa do app (R$)">' + btn('bairro', '', 'Salvar bairro')) +
-      `<p><small>Seu ID: ${E(uid)}</small></p>` + btn('sair', '', 'Sair');
+      `<p><small>Seu ID: ${E(uid)}</small></p>`;
     return draw();
   }
-  if (!eu) return $('v').innerHTML = '<div class="c"><h2>Complete o cadastro</h2>' + dados() + btn('salvar', '', 'Enviar cadastro') + '</div>' + btn('sair', '', 'Sair');
-  if (eu.tipo != T) return $('v').innerHTML = card('Essa conta é de outro app.') + btn('sair', '', 'Sair');
-  if (!eu.ok) return $('v').innerHTML = card('Cadastro em análise. Aguarde a aprovação.') + btn('sair', '', 'Sair');
+  if (!eu) return $('v').innerHTML = '<div class="c"><h2>Complete o cadastro</h2>' + dados() + btn('salvar', '', 'Enviar cadastro') + '</div>';
+  if (eu.tipo != T) return $('v').innerHTML = card('Essa conta é de outro app.');
+  if (!eu.ok) return $('v').innerHTML = card('Cadastro em análise. Aguarde a aprovação.');
   $('v').innerHTML = (T == 'loja'
     ? barra([['novo', 'Chamar'], ['ent', 'Entregas'], ['rec', 'Recarga'], ['perfil', 'Perfil']]) +
       sec('novo', '<div id="saldoChamada"></div><div class="c"><input id="end" placeholder="Endereço da entrega"><select id="area"></select><input id="obsPed" placeholder="Observação (ex.: troco, apto, cliente) - opcional">' + btn('chamar', '', 'Chamar entregador') + '</div>') +
@@ -168,7 +170,7 @@ function tela() {
       sec('disp', '<div id="disp"></div>') +
       sec('ent', '<div id="boyResumo"></div><div class="linha"><button class="filtro" data-a="filtro" data-i="hoje">Hoje</button><button class="filtro" data-a="filtro" data-i="7d">7 dias</button><button class="filtro" data-a="filtro" data-i="tudo">Tudo</button></div><div id="lista"></div>') +
       sec('perfil', formPerfil())
-  ) + btn('sair', '', 'Sair');
+  );
   draw();
 }
 
@@ -200,8 +202,36 @@ function avisos() {
 
 const inicioHoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
+function renderConfigModal() {
+  let modal = $('menuConfig');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'menuConfig';
+    modal.className = 'menu-topo';
+    modal.hidden = true;
+    document.body.appendChild(modal);
+  }
+  if (!uid || !menuConfigAberto) {
+    modal.hidden = true;
+    modal.innerHTML = '';
+    return;
+  }
+  const perfilInfo = eu
+    ? `<p><small><b>${E(eu.nome || TITULO)}</b>${eu.fone ? ' · ' + E(eu.fone) : ''}${eu.ender ? '<br>' + E(eu.ender) : ''}</small></p>`
+    : `<p><small>${E(auth.currentUser?.email || '')}</small></p>`;
+  const blocoSair = confirmarSaida
+    ? `<div class="c"><p><b>Confirmar saída do app?</b><br><small>Você precisará fazer login novamente.</small></p><div class="linha">${btn('confirmarSair', '', 'Sim, sair')}${btn('cancelarSair', '', 'Cancelar')}</div></div>`
+    : btn('pedirSair', '', 'Sair do app');
+  const blocoPerfil = (T != 'admin' && eu && eu.tipo == T && eu.ok)
+    ? btn('irPerfil', '', 'Ir para confirmação / edição do perfil')
+    : '';
+  modal.innerHTML = `<div class="menu-caixa" role="dialog" aria-modal="true" aria-label="Configurações"><div class="menu-topo-hdr"><b>Configurações · ${E(TITULO)}</b><button type="button" class="fechar-menu" data-a="fecharConfig">✕</button></div>${perfilInfo}${blocoPerfil}${blocoSair}</div>`;
+  modal.hidden = false;
+}
+
 function draw() {
   avisos();
+  renderConfigModal();
   document.querySelectorAll('[data-s]').forEach(e => e.hidden = e.dataset.s != aba);
   document.querySelectorAll('[data-a=aba]').forEach(b => b.classList.toggle('on', b.dataset.i == aba));
 
@@ -339,6 +369,12 @@ function draw() {
 
 const acoes = {
   filtro: i => { filtroBoy = i; draw(); },
+  abrirConfig: () => { menuConfigAberto = !menuConfigAberto; confirmarSaida = false; draw(); },
+  fecharConfig: () => { menuConfigAberto = false; confirmarSaida = false; draw(); },
+  irPerfil: () => { menuConfigAberto = false; confirmarSaida = false; aba = 'perfil'; draw(); },
+  pedirSair: () => { confirmarSaida = true; draw(); },
+  cancelarSair: () => { confirmarSaida = false; draw(); },
+  confirmarSair: async () => { menuConfigAberto = false; confirmarSaida = false; await signOut(auth); },
   salvarPerfil: async () => {
     const nome = V('pNome'), fone = V('pFone');
     if (!nome || fone.replace(/\D/g, '').length < 10) return say('Preencha nome e WhatsApp válidos.');
@@ -529,7 +565,11 @@ const acoes = {
   }
 };
 
+document.addEventListener('keydown', e => {
+  if (e.key == 'Escape' && menuConfigAberto) { menuConfigAberto = false; confirmarSaida = false; draw(); }
+});
 document.addEventListener('click', async e => {
+  if (e.target.id == 'menuConfig') { menuConfigAberto = false; confirmarSaida = false; draw(); return; }
   const b = e.target.closest('[data-a]');
   if (!b) return;
   say(''); b.disabled = true;
@@ -540,7 +580,7 @@ document.addEventListener('click', async e => {
 onAuthStateChanged(auth, u => {
   subs.forEach(f => f()); subs = []; vistos = new Set(); inicio = Date.now();
   ped = {}; partes = []; users = {}; rec = {}; acertos = {}; pix = ''; aba = ''; eu = null; areas = [];
-  uid = u?.uid; say(''); tela();
+  menuConfigAberto = false; confirmarSaida = false; uid = u?.uid; say(''); tela();
   if (!uid) return;
 
   ouvir(doc(db, 'config', 'areas'), d => { areas = d.data()?.l || []; draw(); });
