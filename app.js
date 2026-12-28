@@ -23,6 +23,7 @@ label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margi
 .c{background:#fff;border:1px solid #e2e7ee;border-radius:16px;padding:16px;margin-top:10px}small{color:#5b6878}
 .preco{font-size:1.5rem;font-weight:800;margin:6px 0}.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#fff0b8}.st.aceito{background:#d5e6ff}.st.entregue{background:#d3f2dc}
 #msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;padding:14px;border-radius:12px;background:#14213d;color:#fff}#msg:empty{display:none}
+.zap{display:block;margin-top:8px;padding:11px;border-radius:12px;background:#1f8f4e;color:#fff;font-weight:700;text-align:center;text-decoration:none}button[data-a=cancelar]{background:#fdecec;color:#a32626}
 body{font-size:14px}h1{padding:14px 16px;font-size:1.15rem}h2{margin:14px 0 4px;font-size:.95rem}.c{padding:10px 12px;margin-top:8px;border-radius:12px}.preco{font-size:1.1rem;margin:2px 0}
 input,select{padding:11px}button{padding:11px;margin-top:8px}.linha{display:flex;gap:8px}button[data-a=apagarU],button[data-a=apagarP],button[data-a=limpar],button[data-a=aprovar]{padding:7px;font-size:.85rem}
 button[data-a=apagarU],button[data-a=apagarP],button[data-a=limpar]{background:#fdecec;color:#a32626}button[data-a=esqueci]{background:none;text-decoration:underline}
@@ -84,7 +85,9 @@ const rc=r=>`${E(r.lojaNome)}: <b>${R(r.v)}</b><br><small>${new Date(r.q).toLoca
 if($('saldo')){$('saldo').innerHTML=card('Seu saldo: <b>'+R(saldo(uid))+'</b>');$('pix').innerHTML=card(pix?'Chave Pix: <b>'+E(pix)+'</b>':'Chave Pix ainda não cadastrada.');$('hist').innerHTML=R2.map(r=>card(rc(r))).join('')}
 if($('recs'))$('recs').innerHTML=(pix?card('Pix atual: '+E(pix)):'')+Object.values(users).filter(u=>u.tipo=='loja').map(u=>card(E(u.nome)+' - saldo '+R(saldo(u.id)))).join('')+R2.map(r=>card(rc(r)+(r.ok?'':btn('confirmar',r.id,'Confirmar (conferi no banco)')))).join('');
 if(!$('lista'))return;
-const um=p=>card(info(p)+(T=='motoboy'?`<br>Você recebe <b>${R(p.p-p.t)}</b>`+(p.st=='aberto'?btn('aceitar',p.id,'Aceitar corrida'):p.st=='aceito'?btn('entregar',p.id,'Marcar como entregue'):''):''));
+const zap=(f,t)=>{let n=String(f||'').replace(/\D/g,'');if(!n)return '';if(!(n.startsWith('55')&&n.length>11))n='55'+n;return `<a class="zap" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp ${t}</a>`};
+const extra=p=>T=='motoboy'&&p.boy==uid&&p.st=='aceito'?zap(p.zap,'da loja'):T=='loja'?(p.st=='aceito'?zap(p.boyFone,'do entregador'):p.st=='aberto'?btn('cancelar',p.id,'Cancelar chamado'):''):'';
+const um=p=>card(info(p)+extra(p)+(T=='motoboy'?`<br>Você recebe <b>${R(p.p-p.t)}</b>`+(p.st=='aberto'?btn('aceitar',p.id,'Aceitar corrida'):p.st=='aceito'?btn('entregar',p.id,'Marcar como entregue'):''):''));
 const grupo=(sts)=>sts.map(([st,titulo])=>{const g=l.filter(p=>p.st==st);return g.length?`<h2>${titulo} (${g.length})</h2>`+g.map(um).join(''):''}).join('')||card('Nenhum chamado no momento.');
 const pessoa=u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> ${E(u.veiculo)}<br>${u.ender?E(u.ender)+'<br>':''}${E(u.fone)}${u.cnh?'<br>CNH '+E(u.cnh):''}${'<div class="linha">'+btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')+btn('apagarU',u.id,'Apagar')+'</div>'}`);
 if($('disp'))$('disp').innerHTML=grupo([['aberto','Disponíveis agora']]);
@@ -93,6 +96,7 @@ if($('moto'))$('moto').innerHTML=pessoas('motoboy');
 $('lista').innerHTML=T=='admin'?pessoas('loja'):grupo(T=='motoboy'?[['aceito','Em entrega'],['entregue','Entregues']]:[['aberto','Aguardando entregador'],['aceito','Em entrega'],['entregue','Entregues']])}
 
 const acoes={
+cancelar:async id=>{if(confirm('Cancelar este chamado?')){await deleteDoc(doc(db,'pedidos',id));say('Chamado cancelado.')}},
 apagarP:async id=>{if(confirm('Apagar esta entrega?'))await deleteDoc(doc(db,'pedidos',id))},
 apagarU:async id=>{if(confirm('Apagar o cadastro de '+users[id].nome+'?'))await deleteDoc(doc(db,'users',id))},
 limpar:async()=>{if(!confirm('Apagar TODAS as entregas e recargas? Não dá pra desfazer.'))return;for(const id in ped)await deleteDoc(doc(db,'pedidos',id));for(const id in rec)await deleteDoc(doc(db,'recargas',id));say('Tudo limpo.')},
@@ -109,8 +113,8 @@ reenviar:async()=>{await sendEmailVerification(auth.currentUser);say('E-mail env
 verificado:async()=>{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return say('Ainda não confirmado. Toque no link do e-mail.');await auth.currentUser.getIdToken(true);tela()},
 sair:()=>signOut(auth),
 salvar:()=>{const u=ler();if(u)return setDoc(doc(db,'users',uid),u)},
-chamar:async()=>{const i=+V('area'),a=areas[i];if(!a||!V('end'))return say('Preencha o endereço.');await addDoc(collection(db,'pedidos'),{loja:uid,lojaNome:eu.nome,logo:eu.logo||'',coleta:eu.ender||'',end:V('end'),area:i,areaNome:a.n,p:a.p,t:a.t,st:'aberto',boy:'',boyNome:'',q:Date.now()});$('end').value='';say('Chamado enviado.')},
-aceitar:async id=>{await updateDoc(doc(db,'pedidos',id),{st:'aceito',boy:uid,boyNome:eu.nome});say('Corrida aceita!')},
+chamar:async()=>{const i=+V('area'),a=areas[i];if(!a||!V('end'))return say('Preencha o endereço.');await addDoc(collection(db,'pedidos'),{loja:uid,lojaNome:eu.nome,logo:eu.logo||'',coleta:eu.ender||'',zap:eu.fone||'',end:V('end'),area:i,areaNome:a.n,p:a.p,t:a.t,st:'aberto',boy:'',boyNome:'',q:Date.now()});$('end').value='';say('Chamado enviado.')},
+aceitar:async id=>{await updateDoc(doc(db,'pedidos',id),{st:'aceito',boy:uid,boyNome:eu.nome,boyFone:eu.fone});say('Corrida aceita!')},
 entregar:id=>updateDoc(doc(db,'pedidos',id),{st:'entregue'}),
 aprovar:id=>updateDoc(doc(db,'users',id),{ok:!users[id].ok}),
 bairro:()=>{const n=V('bn'),p=+V('bp'),t=+V('bt');if(!n||!(p>0)||!(t>=0&&t<=p))return say('Confira bairro, preço e taxa.');const l=[...areas],i=l.findIndex(a=>a.n==n);l[i<0?l.length:i]={n,p,t};return setDoc(doc(db,'config','areas'),{l})}};
