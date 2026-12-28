@@ -49,7 +49,7 @@ const pedidos = q => {
   });
 };
 
-document.head.querySelector('style').textContent = `:root{color-scheme:light}body{margin:0 auto;max-width:480px;padding:0 16px 90px;background:#f2f4f7;color:#17222e;font:14px/1.45 system-ui,sans-serif}
+document.head.querySelector('style').textContent = `:root{color-scheme:light}body{margin:0 auto;max-width:480px;padding:0 16px 90px;background:transparent;color:#17222e;font:14px/1.45 system-ui,sans-serif}
 h1{margin:0 -16px 16px;padding:14px 16px;background:#14213d;color:#fff;font-size:1.15rem;border-bottom:4px solid #ffc400}h2{font-size:.95rem;margin:14px 0 4px}
 input,select{font:inherit;width:100%;box-sizing:border-box;padding:11px;margin-top:10px;border:1px solid #cfd6e0;border-radius:12px;background:#fff;color:#17222e}
 button{font:inherit;font-weight:700;width:100%;padding:11px;margin-top:8px;border:0;border-radius:12px;background:#ffc400;color:#14213d;cursor:pointer}button:disabled{opacity:.5}
@@ -58,7 +58,7 @@ button[data-a=sair]{margin-top:32px;color:#a32626}
 nav{display:flex;margin:0 -16px 8px;position:sticky;top:0;background:#fff;z-index:2;overflow-x:auto}button[data-a=aba]{flex:1;min-width:66px;border:0;border-radius:0;margin:0;padding:12px 4px;font-size:.8rem}
 .bola{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:#d92d20;color:#fff;font:700 .75rem/18px system-ui}.bola:empty{display:none}button[data-a=aba].on{background:#14213d;color:#fff}
 label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margin:0 6px 0 0}
-.c{background:#fff;border:1px solid #e2e7ee;border-radius:12px;padding:10px 12px;margin-top:8px}small{color:#5b6878}
+.c{background:rgba(255,255,255,.94);border:1px solid #e2e7ee;border-radius:12px;padding:10px 12px;margin-top:8px}small{color:#5b6878}
 .preco{font-size:1.1rem;font-weight:800;margin:2px 0}.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#fff0b8}
 .st.aceito{background:#d5e6ff}.st.coletado{background:#e9d5ff;color:#581c87}.st.entregue{background:#d3f2dc;color:#14532d}.st.cancelado{background:#fdecec;color:#a32626}
 .cod{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:#14213d;color:#ffc400;font-weight:800;letter-spacing:2px;font-size:.95rem}
