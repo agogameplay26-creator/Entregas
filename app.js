@@ -13,7 +13,7 @@ const app = initializeApp({
   authDomain: "entregas-9c393.firebaseapp.com",
   projectId: "entregas-9c393",
   appId: "1:859920840964:web:c526f1982489b5d43a7851"
-}, document.body.dataset.app);
+}, 'voox_' + document.body.dataset.app);
 
 const auth = getAuth(app), db = getFirestore(app), T = document.body.dataset.app;
 const $ = i => document.getElementById(i);
@@ -129,7 +129,7 @@ function tela() {
     const antes = $('email')?.value || '', novo = modo == 'criar' && T != 'admin';
     $('v').innerHTML = novo
       ? `<div class="c">${dados()}<h2>Acesso</h2><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><input id="senha2" type="password" placeholder="Repita a senha"><label><input type="checkbox" id="ver">Mostrar senha</label>${btn('criar', '', 'Criar minha conta')}</div>` + btn('modo', '', '← Voltar')
-      : `<div class="boas"><h2>${{ loja: 'Sua loja, entregas em um toque', motoboy: 'Faça entregas na sua cidade', admin: 'Painel do administrador' }[T]}</h2><small>Entre na sua conta</small></div><div class="c"><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha"><label><input type="checkbox" id="ver">Mostrar senha</label>${btn('entrar', '', 'Entrar')}${btn('esqueci', '', 'Esqueci minha senha')}</div>` + (T == 'admin' ? '' : btn('modo', '', 'Criar conta'));
+      : `<div class="boas"><h2>${{ loja: 'Partner · Sua loja, entregas em um toque', motoboy: 'Rider · Faça entregas na sua cidade', admin: 'HQ · Painel do administrador' }[T]}</h2><small>Entre na sua conta</small></div><div class="c"><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha"><label><input type="checkbox" id="ver">Mostrar senha</label>${btn('entrar', '', 'Entrar')}${btn('esqueci', '', 'Esqueci minha senha')}</div>` + (T == 'admin' ? '' : btn('modo', '', 'Criar conta'));
     window.scrollTo(0, 0);
     $('email').value = antes;
     $('ver').onchange = e => document.querySelectorAll('#senha,#senha2').forEach(c => c.type = e.target.checked ? 'text' : 'password');
