@@ -1,7 +1,7 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword as entrar,createUserWithEmailAndPassword as criar,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import{getFirestore,doc,setDoc,updateDoc,addDoc,collection,query,where,onSnapshot}from"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyAHQrGZmvalefHtJAAN8CrL8ww1vCah7jo",authDomain:"entregas-9c393.firebaseapp.com",projectId:"entregas-9c393",appId:"1:859920840964:web:c526f1982489b5d43a7851"});
+const app=initializeApp({apiKey:"AIzaSyAHQrGZmvalefHtJAAN8CrL8ww1vCah7jo",authDomain:"entregas-9c393.firebaseapp.com",projectId:"entregas-9c393",appId:"1:859920840964:web:c526f1982489b5d43a7851"},document.body.dataset.app);
 const auth=getAuth(app),db=getFirestore(app),T=document.body.dataset.app;
 const $=i=>document.getElementById(i),V=i=>$(i).value.trim(),say=t=>{const m=$('msg');m.textContent=t;clearTimeout(m.x);if(t)m.x=setTimeout(()=>m.textContent='',6000)};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
@@ -42,7 +42,7 @@ if(T=='motoboy')h+='<select id="vei"><option>Moto</option><option>Bicicleta</opt
 return $('v').innerHTML=h+btn('salvar','','Enviar')+btn('sair','','Sair')}
 if(eu.tipo!=T)return $('v').innerHTML=card('Essa conta é de outro app.')+btn('sair','','Sair');
 if(!eu.ok)return $('v').innerHTML=card('Cadastro em análise. Aguarde a aprovação.')+btn('sair','','Sair');
-$('v').innerHTML=(T=='loja'?btn('aba','ent','Entregas')+btn('aba','rec','Recarga')+'<div id="rec"><div id="saldo"></div><h2>Recarga por Pix</h2><div id="pix"></div>'+btn('copiar','','Copiar chave Pix')+'<input id="valor" type="number" placeholder="Valor pago (R$)">'+btn('recarregar','','Já paguei')+'<div id="hist"></div></div>':'')+'<div id="ent">'+(T=='loja'?'<h2>Chamar entregador</h2><input id="end" placeholder="Endereço da entrega"><select id="area"></select>'+btn('chamar','','Chamar'):'')+'<h2>Entregas</h2><div id="lista"></div></div>'+btn('sair','','Sair');
+$('v').innerHTML=(T=='loja'?btn('aba','ent','Entregas')+btn('aba','rec','Recarga')+'<div id="rec"><div id="saldo"></div><h2>Recarga por Pix</h2><div id="pix"></div>'+btn('copiar','','Copiar chave Pix')+'<input id="valor" type="number" placeholder="Valor pago (R$)">'+btn('recarregar','','Já paguei')+'<div id="hist"></div></div>':'')+'<div id="ent">'+(T=='loja'?'<h2>Chamar entregador</h2><input id="end" placeholder="Endereço da entrega"><select id="area"></select>'+btn('chamar','','Chamar'):'')+'<div id="lista"></div></div>'+btn('sair','','Sair');
 draw()}
 
 function draw(){
@@ -57,7 +57,9 @@ const rc=r=>`${E(r.lojaNome)}: <b>${R(r.v)}</b><br><small>${new Date(r.q).toLoca
 if($('rec')){$('rec').hidden=aba!='rec';$('ent').hidden=aba!='ent';document.querySelectorAll('[data-a=aba]').forEach(b=>b.classList.toggle('on',b.dataset.i==aba));$('saldo').innerHTML=card('Seu saldo: <b>'+R(saldo(uid))+'</b>');$('pix').innerHTML=card(pix?'Chave Pix: <b>'+E(pix)+'</b>':'Chave Pix ainda não cadastrada.');$('hist').innerHTML=R2.map(r=>card(rc(r))).join('')}
 if($('recs'))$('recs').innerHTML=(pix?card('Pix atual: '+E(pix)):'')+Object.values(users).filter(u=>u.tipo=='loja').map(u=>card(E(u.nome)+' - saldo '+R(saldo(u.id)))).join('')+R2.map(r=>card(rc(r)+(r.ok?'':btn('confirmar',r.id,'Confirmar (conferi no banco)')))).join('');
 if(!$('lista'))return;
-$('lista').innerHTML=(T=='admin'?Object.values(users).map(u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> (${E(u.tipo)} ${E(u.veiculo)})<br>${E(u.fone)} ${u.cnh?'CNH '+E(u.cnh):''}${btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')}`)):l.map(p=>card(info(p)+(T=='motoboy'?`<br>Você recebe ${R(p.p-p.t)}`+(p.st=='aberto'?btn('aceitar',p.id,'Aceitar corrida'):p.st=='aceito'?btn('entregar',p.id,'Marcar como entregue'):''):'')))).join('')||card('Nada por aqui ainda.')}
+const um=p=>card(info(p)+(T=='motoboy'?`<br>Você recebe <b>${R(p.p-p.t)}</b>`+(p.st=='aberto'?btn('aceitar',p.id,'Aceitar corrida'):p.st=='aceito'?btn('entregar',p.id,'Marcar como entregue'):''):''));
+const grupos=[['aberto',T=='motoboy'?'Disponíveis agora':'Aguardando entregador'],['aceito','Em entrega'],['entregue','Entregues']].map(([st,titulo])=>{const g=l.filter(p=>p.st==st);return g.length?`<h2>${titulo} (${g.length})</h2>`+g.map(um).join(''):''}).join('');
+$('lista').innerHTML=T=='admin'?(Object.values(users).map(u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> (${E(u.tipo)} ${E(u.veiculo)})<br>${E(u.fone)} ${u.cnh?'CNH '+E(u.cnh):''}${btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')}`))||card('Nenhum cadastro ainda.')):grupos||card('Nenhum chamado no momento.')}
 
 const acoes={
 aba:i=>{aba=i;draw()},
