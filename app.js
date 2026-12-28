@@ -65,7 +65,7 @@ label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margi
 #msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;padding:14px;border-radius:12px;background:#14213d;color:#fff;z-index:10}#msg:empty{display:none}
 .zap{display:block;margin-top:8px;padding:11px;border-radius:12px;background:#1f8f4e;color:#fff;font-weight:700;text-align:center;text-decoration:none}
 .linha{display:flex;gap:8px;flex-wrap:wrap}.linha>button{flex:1;min-width:90px}
-button[data-a=cancelar],button[data-a=apagarU],button[data-a=apagarP],button[data-a=apagarB],button[data-a=limpar],button[data-a=limparLoja],button[data-a=estornarAcerto],button[data-a=estornarRec]{background:#fdecec;color:#a32626}
+button[data-a=cancelar],button[data-a=apagarU],button[data-a=apagarP],button[data-a=apagarB],button[data-a=apagarA],button[data-a=limpar],button[data-a=limparLoja],button[data-a=estornarAcerto],button[data-a=estornarRec]{background:#fdecec;color:#a32626}
 button[data-a=esqueci]{background:none;text-decoration:underline}
 .boas{padding:12px 0 4px;text-align:center}.boas h2{font-size:1.4rem;margin:8px 0}.centro{text-align:center}
 .foto{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:8px auto;display:flex;align-items:center;justify-content:center;background:#eef1f5;color:#5b6878;border:3px solid #ffc400}
@@ -324,7 +324,7 @@ function draw() {
         return card(`<b>${E(b.nome)}</b> · ${b.corridas} corrida(s)<br>Repasse: <b>${R(b.total)}</b> <small>(taxa app: ${R(b.taxa)})</small><br><small>Pix: ${E(u.pix || 'não informado')}</small><div class="linha">${u.pix ? btn('copiarPix', u.pix, 'Copiar Pix') : ''}${btn('acertarBoy', b.id, 'Dar baixa (acerto)')}</div>`);
       }).join('') : card('Nenhum acerto pendente.')) +
       '<h2>Histórico de acertos</h2>' +
-      (A2.length ? A2.map(a => card(`<b>${E(a.boyNome)}</b> · ${a.corridas} corrida(s) ${a.estornado ? '<span class="st cancelado">Estornado</span>' : ''}<br>Pago: <b>${R(a.valor)}</b>${a.obs ? `<div class="obs">Ref: ${E(a.obs)}</div>` : ''}<br><small>${new Date(a.q).toLocaleString('pt-BR')}</small>${a.estornado ? '' : btn('estornarAcerto', a.id, 'Estornar acerto')}`)).join('') : card('Nenhum acerto registrado ainda.'));
+      (A2.length ? A2.map(a => card(`<b>${E(a.boyNome)}</b> · ${a.corridas} corrida(s) ${a.estornado ? '<span class="st cancelado">Estornado</span>' : ''}<br>Pago: <b>${R(a.valor)}</b>${a.obs ? `<div class="obs">Ref: ${E(a.obs)}</div>` : ''}<br><small>${new Date(a.q).toLocaleString('pt-BR')}</small>${a.estornado ? '' : btn('estornarAcerto', a.id, 'Estornar acerto')}${btn('apagarA', a.id, 'Apagar do histórico')}`)).join('') : card('Nenhum acerto registrado ainda.'));
   }
 
   const rc = r => `${E(r.lojaNome)}: <b>${R(r.v)}</b> ${r.estornada ? '<span class="st cancelado">Estornada</span>' : ''}${r.obs ? `<div class="obs">Ref: ${E(r.obs)}</div>` : ''}<br><small>${new Date(r.q).toLocaleString('pt-BR')} - ${r.estornada ? 'estornada' : r.ok ? 'confirmada' : 'aguardando'}</small>`;
@@ -615,6 +615,14 @@ const acoes = {
     batch.set(acertoRef, { boy: boyId, boyNome: nome, valor, corridas: pendentes.length, pedIds, obs: obs.trim(), estornado: false, q: Date.now() });
     await batch.commit();
     say(`Acerto de ${R(valor)} registrado para ${nome}.`);
+  },
+  apagarA: async id => {
+    const a = acertos[id];
+    if (!a) return;
+    const aviso = a.estornado ? '' : ' As corridas continuam como pagas e não será mais possível estornar.';
+    if (!confirm(`Apagar este acerto de ${R(a.valor)} do histórico?${aviso}`)) return;
+    await deleteDoc(doc(db, 'acertos', id));
+    say('Acerto apagado.');
   },
   estornarAcerto: async acertoId => {
     const a = acertos[acertoId];
