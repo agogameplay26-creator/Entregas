@@ -401,8 +401,12 @@ function draw() {
     if (!(n.startsWith('55') && n.length > 11)) n = '55' + n;
     return `<a class="zap" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp ${t}</a>`;
   };
+  const avisoZap = p => {
+    const texto = `*Chamado de entrega*\nLoja: ${p.lojaNome}\nBairro: ${p.areaNome}\nRepasse: ${R(Number(p.p || 0) - Number(p.t || 0))}\n\nAbra o app para aceitar: ${new URL('motoboy.html', location.href).href}`;
+    return `<a class="zap" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">Avisar reservas no WhatsApp</a>`;
+  };
   const extra = p => T == 'motoboy' && p.boy == uid && (p.st == 'aceito' || p.st == 'coletado') ? zap(p.zap, 'da loja')
-    : T == 'loja' ? ((p.st == 'aceito' || p.st == 'coletado') ? zap(p.boyFone, 'do entregador') : p.st == 'aberto' ? btn('cancelar', p.id, 'Cancelar chamado') : '') : '';
+    : T == 'loja' ? ((p.st == 'aceito' || p.st == 'coletado') ? zap(p.boyFone, 'do entregador') : p.st == 'aberto' ? avisoZap(p) + btn('cancelar', p.id, 'Cancelar chamado') : '') : '';
   const acoesBoy = p => {
     if (T != 'motoboy') return '';
     let h = `<br>Seu repasse no acerto: <b>${R(Number(p.p || 0) - Number(p.t || 0))}</b>`;
@@ -589,7 +593,8 @@ const acoes = {
     });
     lote.set(doc(db, 'codigos', novo.id), { loja: uid, codigo: gerarCodigo() });
     await lote.commit();
-    $('end').value = ''; $('obsPed').value = ''; say('Chamado enviado.');
+    $('end').value = ''; $('obsPed').value = ''; aba = 'ent'; pedidosAbertos.add(novo.id); draw();
+    say('Chamado enviado. Agora avise os reservas no WhatsApp.');
   },
   aceitar: async id => {
     await runTransaction(db, async tx => {
