@@ -6,7 +6,7 @@ const auth=getAuth(app),db=getFirestore(app),T=document.body.dataset.app;
 const $=i=>document.getElementById(i),V=i=>$(i).value.trim(),say=t=>{const m=$('msg');m.textContent=t;clearTimeout(m.x);if(t)m.x=setTimeout(()=>m.textContent='',6000)};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 const card=h=>`<div class="c">${h}</div>`,btn=(a,i,t)=>`<button data-a="${a}" data-i="${i}">${t}</button>`;
-let uid,eu,areas=[],ped={},users={},subs=[],partes=[],rec={},pix='',aba='ent';
+let uid,eu,areas=[],ped={},users={},subs=[],partes=[],rec={},pix='',aba='';
 const ERROS={'auth/invalid-email':'E-mail inválido. Confira se está completo.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/email-already-in-use':'Esse e-mail já tem conta. Toque em Entrar.','auth/weak-password':'A senha precisa de 6 ou mais caracteres.','auth/missing-password':'Digite a senha.','permission-denied':'Ação não permitida. Atualize a página e tente de novo.'};
 const falha=e=>say(ERROS[e.code]||'Não deu certo ('+(e.code||e.message)+').');
 const ouvir=(ref,f)=>subs.push(onSnapshot(ref,f,falha));
@@ -16,8 +16,9 @@ document.head.querySelector('style').textContent=`:root{color-scheme:light}body{
 h1{margin:0 -16px 16px;padding:22px 16px;background:#14213d;color:#fff;font-size:1.35rem;border-bottom:4px solid #ffc400}h2{font-size:1.05rem;margin:24px 0 8px}
 input,select{font:inherit;width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border:1px solid #cfd6e0;border-radius:12px;background:#fff;color:#17222e}
 button{font:inherit;font-weight:700;width:100%;padding:15px;margin-top:10px;border:0;border-radius:12px;background:#ffc400;color:#14213d}button:disabled{opacity:.5}
-button[data-a=sair],button[data-a=modo],button[data-a=reenviar],button[data-a=aba]{background:#fff;border:1px solid #cfd6e0}button[data-a=sair]{margin-top:32px;color:#a32626}
-button[data-a=aba]{width:50%;border-radius:0;margin:0}button[data-a=aba].on{background:#14213d;color:#fff}
+button[data-a=sair],button[data-a=modo],button[data-a=reenviar]{background:#fff;border:1px solid #cfd6e0}button[data-a=sair]{margin-top:32px;color:#a32626}
+nav{display:flex;margin:0 -16px 8px;position:sticky;top:0;background:#fff}button[data-a=aba]{flex:1;border:0;border-radius:0;margin:0;padding:12px 2px;font-size:.85rem}
+.bola{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:#d92d20;color:#fff;font:700 .75rem/18px system-ui}.bola:empty{display:none}button[data-a=aba].on{background:#14213d;color:#fff}
 label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margin:0 6px 0 0}
 .c{background:#fff;border:1px solid #e2e7ee;border-radius:16px;padding:16px;margin-top:10px}small{color:#5b6878}
 .preco{font-size:1.5rem;font-weight:800;margin:6px 0}.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#fff0b8}.st.aceito{background:#d5e6ff}.st.entregue{background:#d3f2dc}
@@ -39,17 +40,30 @@ if(!uid){const antes=$('email')?.value||'',novo=modo=='criar'&&T!='admin';
 $('v').innerHTML=`<div class="boas"><h2>${{loja:'Sua loja, entregas em um toque',motoboy:'Faça entregas na sua cidade',admin:'Painel do administrador'}[T]}</h2><small>${novo?'Crie sua conta':'Entre na sua conta'}</small></div><div class="c"><input id="email" type="email" autocomplete="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)">${novo?'<input id="senha2" type="password" placeholder="Repita a senha">':''}<label><input type="checkbox" id="ver">Mostrar senha</label>${novo?btn('criar','','Criar conta'):btn('entrar','','Entrar')+btn('esqueci','','Esqueci minha senha')}</div>`+(T=='admin'?'':btn('modo','',novo?'Já tenho conta':'Criar conta nova'));
 $('email').value=antes;$('ver').onchange=e=>document.querySelectorAll('#senha,#senha2').forEach(c=>c.type=e.target.checked?'text':'password');return}
 if(T!='admin'&&!auth.currentUser.emailVerified)return $('v').innerHTML=`<div class="c centro"><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${E(auth.currentUser.email)}</b>. Toque nele e volte aqui. Olhe também o spam.</p>${btn('verificado','','Já confirmei')}${btn('reenviar','','Enviar de novo')}</div>`+btn('sair','','Sair');
-if(T=='admin')return $('v').innerHTML=`<p><small>Seu ID: ${E(uid)}</small></p><h2>Entregas</h2><div id="resumo"></div><h2>Cadastros</h2><div id="lista"></div><h2>Recargas</h2><div id="recs"></div><input id="chave" placeholder="Sua chave Pix">${btn('salvarpix','','Salvar Pix')}<h2>Preços</h2><div id="precos"></div><input id="bn" placeholder="Bairro"><input id="bp" type="number" placeholder="Preço (R$)"><input id="bt" type="number" placeholder="Sua taxa (R$)">${btn('bairro','','Salvar bairro')}${btn('sair','','Sair')}`;
+const barra=l=>{if(!l.some(a=>a[0]==aba))aba=l[0][0];return '<nav>'+l.map(([k,n])=>btn('aba',k,n+'<i class="bola" id="b_'+k+'"></i>')).join('')+'</nav>'};
+const sec=(k,h)=>`<section data-s="${k}">${h}</section>`;
+if(T=='admin'){$('v').innerHTML=barra([['ent','Entregas'],['cad','Cadastros'],['rec','Recargas'],['pre','Preços']])+sec('ent','<div id="resumo"></div>')+sec('cad','<div id="lista"></div>')+sec('rec','<input id="chave" placeholder="Sua chave Pix">'+btn('salvarpix','','Salvar Pix')+'<div id="recs"></div>')+sec('pre','<div id="precos"></div><input id="bn" placeholder="Bairro"><input id="bp" type="number" placeholder="Preço (R$)"><input id="bt" type="number" placeholder="Sua taxa (R$)">'+btn('bairro','','Salvar bairro'))+`<p><small>Seu ID: ${E(uid)}</small></p>`+btn('sair','','Sair');return draw()}
 if(!eu){if(T=='loja')return $('v').innerHTML='<div class="c centro"><h2>Cadastre sua loja</h2><div id="previa">'+(img(logo,'foto')||'<div class="foto">Sua logo</div>')+'</div><label class="arq">Escolher foto da logo<input id="logo" type="file" accept="image/*"></label><input id="nome" placeholder="Nome da lanchonete ou loja"><input id="fone" type="tel" placeholder="WhatsApp com DDD">'+btn('salvar','','Enviar cadastro')+'</div>'+btn('sair','','Sair');
 let h='<h2>Complete o cadastro</h2><input id="nome" placeholder="'+(T=='loja'?'Nome da loja':'Seu nome')+'"><input id="fone" placeholder="WhatsApp">';
 if(T=='motoboy')h+='<select id="vei"><option>Moto</option><option>Bicicleta</option></select><input id="cnh" placeholder="CNH (só para moto)"><label><input type="checkbox" id="ac"> Não vou trabalhar sob efeito de álcool ou drogas e respondo pela minha condução. Se for de moto, tenho 21 anos, 2 anos de categoria A, curso de motofrete e colete.</label>';
 return $('v').innerHTML=h+btn('salvar','','Enviar')+btn('sair','','Sair')}
 if(eu.tipo!=T)return $('v').innerHTML=card('Essa conta é de outro app.')+btn('sair','','Sair');
 if(!eu.ok)return $('v').innerHTML=card('Cadastro em análise. Aguarde a aprovação.')+btn('sair','','Sair');
-$('v').innerHTML=(T=='loja'?btn('aba','ent','Entregas')+btn('aba','rec','Recarga')+'<div id="rec"><div id="saldo"></div><h2>Recarga por Pix</h2><div id="pix"></div>'+btn('copiar','','Copiar chave Pix')+'<input id="valor" type="number" placeholder="Valor pago (R$)">'+btn('recarregar','','Já paguei')+'<div id="hist"></div></div>':'')+'<div id="ent">'+(T=='loja'?'<h2>Chamar entregador</h2><input id="end" placeholder="Endereço da entrega"><select id="area"></select>'+btn('chamar','','Chamar'):'')+'<div id="lista"></div></div>'+btn('sair','','Sair');
+$('v').innerHTML=(T=='loja'?barra([['novo','Chamar'],['ent','Entregas'],['rec','Recarga']])+sec('novo','<div class="c"><input id="end" placeholder="Endereço da entrega"><select id="area"></select>'+btn('chamar','','Chamar entregador')+'</div>')+sec('ent','<div id="lista"></div>')+sec('rec','<div id="saldo"></div><div id="pix"></div>'+btn('copiar','','Copiar chave Pix')+'<input id="valor" type="number" placeholder="Valor pago (R$)">'+btn('recarregar','','Já paguei')+'<div id="hist"></div>'):barra([['disp','Disponíveis'],['ent','Minhas corridas']])+sec('disp','<div id="disp"></div>')+sec('ent','<div id="lista"></div>'))+btn('sair','','Sair');
 draw()}
 
+let som,vistos=new Set(),inicio=Date.now();
+document.addEventListener('click',()=>{som=som||new AudioContext();som.resume()});
+function apito(){if(!som)return;[0,.25].forEach(t=>{const o=som.createOscillator();o.frequency.value=880;o.connect(som.destination);o.start(som.currentTime+t);o.stop(som.currentTime+t+.15)});navigator.vibrate?.(300)}
+function avisos(){const P=Object.values(ped),C=Object.values(rec),U=Object.values(users),abertos=P.filter(p=>p.st=='aberto');
+const g=T=='admin'?{ent:abertos,cad:U.filter(u=>!u.ok),rec:C.filter(r=>!r.ok)}:T=='loja'?{ent:P.filter(p=>p.st=='aceito')}:{disp:abertos,ent:P.filter(p=>p.st=='aceito')};
+let novo=false;for(const k in g){g[k].forEach(x=>{const id=k+x.id;if(!vistos.has(id)){vistos.add(id);novo=true}});const b=$('b_'+k);if(b)b.textContent=g[k].length||''}
+if(novo&&Date.now()-inicio>4000)apito()}
+
 function draw(){
+avisos();
+document.querySelectorAll('[data-s]').forEach(e=>e.hidden=e.dataset.s!=aba);
+document.querySelectorAll('[data-a=aba]').forEach(b=>b.classList.toggle('on',b.dataset.i==aba));
 const l=Object.values(ped).sort((a,b)=>b.q-a.q);
 const info=p=>`<span class="st ${E(p.st)}">${{aberto:'Aguardando',aceito:'Em entrega',entregue:'Entregue'}[p.st]}</span><div class="preco">${img(p.logo,'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}<br><small>${E(p.lojaNome)}${p.boyNome?' · Entregador: '+E(p.boyNome):''}</small>`;
 const s=$('area');if(s){const v=s.value;s.innerHTML=areas.map((a,i)=>`<option value="${i}">${E(a.n)}: ${R(a.p)}</option>`).join('');if(v)s.value=v}
@@ -58,12 +72,14 @@ if($('resumo'))$('resumo').innerHTML=card('Sua receita: <b>'+R(l.filter(p=>p.st=
 const R2=Object.values(rec).sort((a,b)=>b.q-a.q);
 const saldo=id=>R2.filter(r=>r.loja==id&&r.ok).reduce((n,r)=>n+r.v,0)-l.filter(p=>p.loja==id).reduce((n,p)=>n+p.t,0);
 const rc=r=>`${E(r.lojaNome)}: <b>${R(r.v)}</b><br><small>${new Date(r.q).toLocaleString('pt-BR')} - ${r.ok?'confirmada':'aguardando'}</small>`;
-if($('rec')){$('rec').hidden=aba!='rec';$('ent').hidden=aba!='ent';document.querySelectorAll('[data-a=aba]').forEach(b=>b.classList.toggle('on',b.dataset.i==aba));$('saldo').innerHTML=card('Seu saldo: <b>'+R(saldo(uid))+'</b>');$('pix').innerHTML=card(pix?'Chave Pix: <b>'+E(pix)+'</b>':'Chave Pix ainda não cadastrada.');$('hist').innerHTML=R2.map(r=>card(rc(r))).join('')}
+if($('saldo')){$('saldo').innerHTML=card('Seu saldo: <b>'+R(saldo(uid))+'</b>');$('pix').innerHTML=card(pix?'Chave Pix: <b>'+E(pix)+'</b>':'Chave Pix ainda não cadastrada.');$('hist').innerHTML=R2.map(r=>card(rc(r))).join('')}
 if($('recs'))$('recs').innerHTML=(pix?card('Pix atual: '+E(pix)):'')+Object.values(users).filter(u=>u.tipo=='loja').map(u=>card(E(u.nome)+' - saldo '+R(saldo(u.id)))).join('')+R2.map(r=>card(rc(r)+(r.ok?'':btn('confirmar',r.id,'Confirmar (conferi no banco)')))).join('');
 if(!$('lista'))return;
 const um=p=>card(info(p)+(T=='motoboy'?`<br>Você recebe <b>${R(p.p-p.t)}</b>`+(p.st=='aberto'?btn('aceitar',p.id,'Aceitar corrida'):p.st=='aceito'?btn('entregar',p.id,'Marcar como entregue'):''):''));
-const grupos=[['aberto',T=='motoboy'?'Disponíveis agora':'Aguardando entregador'],['aceito','Em entrega'],['entregue','Entregues']].map(([st,titulo])=>{const g=l.filter(p=>p.st==st);return g.length?`<h2>${titulo} (${g.length})</h2>`+g.map(um).join(''):''}).join('');
-$('lista').innerHTML=T=='admin'?(Object.values(users).map(u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> (${E(u.tipo)} ${E(u.veiculo)})<br>${E(u.fone)} ${u.cnh?'CNH '+E(u.cnh):''}${btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')}`))||card('Nenhum cadastro ainda.')):grupos||card('Nenhum chamado no momento.')}
+const grupo=(sts)=>sts.map(([st,titulo])=>{const g=l.filter(p=>p.st==st);return g.length?`<h2>${titulo} (${g.length})</h2>`+g.map(um).join(''):''}).join('')||card('Nenhum chamado no momento.');
+const pessoa=u=>card(`${img(u.logo,'mini')}<b>${E(u.nome)}</b> ${E(u.veiculo)}<br>${E(u.fone)}${u.cnh?'<br>CNH '+E(u.cnh):''}${btn('aprovar',u.id,u.ok?'Bloquear':'Aprovar')}`);
+if($('disp'))$('disp').innerHTML=grupo([['aberto','Disponíveis agora']]);
+$('lista').innerHTML=T=='admin'?[['Aguardando aprovação',u=>!u.ok],['Lojas',u=>u.ok&&u.tipo=='loja'],['Motoboys',u=>u.ok&&u.tipo=='motoboy']].map(([t,f])=>{const g=Object.values(users).filter(f);return `<h2>${t} (${g.length})</h2>`+g.map(pessoa).join('')}).join(''):grupo(T=='motoboy'?[['aceito','Em entrega'],['entregue','Entregues']]:[['aberto','Aguardando entregador'],['aceito','Em entrega'],['entregue','Entregues']])}
 
 const acoes={
 aba:i=>{aba=i;draw()},
@@ -86,7 +102,7 @@ aprovar:id=>updateDoc(doc(db,'users',id),{ok:!users[id].ok}),
 bairro:()=>{const n=V('bn'),p=+V('bp'),t=+V('bt');if(!n||!(p>0)||!(t>=0&&t<=p))return say('Confira bairro, preço e taxa.');const l=[...areas],i=l.findIndex(a=>a.n==n);l[i<0?l.length:i]={n,p,t};return setDoc(doc(db,'config','areas'),{l})}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;say('');b.disabled=true;try{await acoes[b.dataset.a](b.dataset.i)}catch(x){falha(x)}b.disabled=false});
 
-onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];ped={};partes=[];users={};rec={};pix='';aba='ent';eu=null;areas=[];uid=u?.uid;say('');tela();if(!uid)return;
+onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];vistos=new Set();inicio=Date.now();ped={};partes=[];users={};rec={};pix='';aba='';eu=null;areas=[];uid=u?.uid;say('');tela();if(!uid)return;
 ouvir(doc(db,'config','areas'),d=>{areas=d.data()?.l||[];draw()});
 const P=collection(db,'pedidos'),C=collection(db,'recargas');
 const recargas=q=>ouvir(q,s=>{s.forEach(d=>rec[d.id]={...d.data(),id:d.id});draw()});
