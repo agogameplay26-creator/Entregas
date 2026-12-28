@@ -548,7 +548,7 @@ onAuthStateChanged(auth, u => {
   const recargas = q => ouvir(q, s => { rec = {}; s.forEach(d => rec[d.id] = { ...d.data(), id: d.id }); draw(); });
   const lerAcertos = q => ouvir(q, s => { acertos = {}; s.forEach(d => acertos[d.id] = { ...d.data(), id: d.id }); draw(); });
 
-  if (T != 'motoboy') ouvir(doc(db, 'config', 'pix'), d => { pix = d.data()?.k || ''; draw(); });
+  if (T == 'admin') ouvir(doc(db, 'config', 'pix'), d => { pix = d.data()?.k || ''; draw(); });
 
   if (T == 'admin') {
     pedidos(P); recargas(C); lerAcertos(A);

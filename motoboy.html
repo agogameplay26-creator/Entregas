@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Voox Rider</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px system-ui, sans-serif; max-width: 480px; margin: auto; padding: 14px; position: relative; min-height: 100vh; }
+    button, input, select { font: inherit; width: 100%; box-sizing: border-box; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #888; }
+    button { background: #ffd21f; color: #17222e; font-weight: 700; }
+    label input { width: auto; }
+    .c { border: 1px solid #888; border-left: 6px solid #ffd21f; border-radius: 8px; padding: 12px; margin-top: 8px; }
+    .fundo-foto { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #0b1120; }
+    .fundo-foto img { width: 100%; height: 100%; object-fit: cover; opacity: 0.16; filter: saturate(0.55) contrast(0.92); transform: scale(1.03); }
+    .pelicula-foto { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.9) 100%); }
+    body > *:not(.fundo-foto) { position: relative; z-index: 1; }
+  </style>
+</head>
+<body data-app="motoboy">
+  <div class="fundo-foto" aria-hidden="true">
+    <img src="./assets/moto.jpg" alt="">
+    <div class="pelicula-foto"></div>
+  </div>
+  <h1>Voox Rider</h1>
+  <div id="v">Carregando...</div>
+  <p id="msg" role="status"></p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
