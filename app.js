@@ -662,6 +662,7 @@ onAuthStateChanged(auth, u => {
     if (eu?.ok && eu.tipo == T && !ligado) {
       ligado = true;
       if (T == 'loja') {
+        ouvir(doc(db, 'config', 'pix'), d => { pix = d.data()?.k || ''; draw(); });
         pedidos(query(P, where('loja', '==', uid)));
         recargas(query(C, where('loja', '==', uid)));
       } else {
