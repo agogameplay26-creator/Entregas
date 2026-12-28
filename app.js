@@ -26,7 +26,7 @@ const btn = (a, i, t) => `<button data-a="${a}" data-i="${E(i)}">${t}</button>`;
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const gerarCodigo = () => String(Math.floor(1000 + Math.random() * 9000));
 
-let uid, eu, areas = [], ped = {}, users = {}, subs = [], partes = [], rec = {}, acertos = {}, pix = '', aba = '', filtroBoy = 'hoje';
+let uid, eu, areas = [], ped = {}, users = {}, subs = [], partes = [], rec = {}, acertos = {}, codigos = {}, pix = '', aba = '', filtroBoy = 'hoje';
 
 const ERROS = {
   'auth/invalid-email': 'E-mail inválido. Confira se está completo.',
@@ -246,7 +246,7 @@ function draw() {
   };
 
   const labelSt = { aberto: 'Aguardando', aceito: 'Aceito (indo retirar)', coletado: 'Coletado (em entrega)', entregue: 'Entregue', cancelado: 'Cancelado' };
-  const info = p => `<span class="st ${E(p.st)}">${labelSt[p.st] || E(p.st)}</span><div class="preco">${img(p.logo, 'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}${p.obs ? `<div class="obs">${E(p.obs)}</div>` : ''}<br><small>${p.coleta ? 'Retirar em: ' + E(p.coleta) + '<br>' : ''}${E(p.lojaNome)}${p.boyNome ? ' · Entregador: ' + E(p.boyNome) : ''}${p.st == 'entregue' ? ' · Acerto: ' + (p.pagoBoy ? 'Pago' : 'Pendente') : ''}</small>${(T == 'loja' || T == 'admin') && p.codigo && p.st != 'entregue' && p.st != 'cancelado' ? `<br><span class="cod">Cód: ${E(p.codigo)}</span>` : ''}`;
+  const info = p => `<span class="st ${E(p.st)}">${labelSt[p.st] || E(p.st)}</span><div class="preco">${img(p.logo, 'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}${p.obs ? `<div class="obs">${E(p.obs)}</div>` : ''}<br><small>${p.coleta ? 'Retirar em: ' + E(p.coleta) + '<br>' : ''}${E(p.lojaNome)}${p.boyNome ? ' · Entregador: ' + E(p.boyNome) : ''}${p.st == 'entregue' ? ' · Acerto: ' + (p.pagoBoy ? 'Pago' : 'Pendente') : ''}</small>${(T == 'loja' || T == 'admin') && (codigos[p.id] || p.codigo) && p.st != 'entregue' && p.st != 'cancelado' ? `<br><span class="cod">Cód: ${E(codigos[p.id] || p.codigo)}</span>` : ''}`;
 
   const s = $('area');
   if (s) {
@@ -444,14 +444,14 @@ const acoes = {
     });
     say('Chamado cancelado e saldo mantido.');
   },
-  apagarP: async id => { if (confirm('Apagar esta entrega?')) await deleteDoc(doc(db, 'pedidos', id)); },
+  apagarP: async id => { if (confirm('Apagar esta entrega?')) { await deleteDoc(doc(db, 'pedidos', id)); await deleteDoc(doc(db, 'codigos', id)); } },
   apagarU: async id => { if (confirm('Apagar o cadastro de ' + users[id].nome + '?')) await deleteDoc(doc(db, 'users', id)); },
   limpar: async () => {
     if (!confirm('Apagar TODAS as entregas e recargas? Não dá pra desfazer.')) return;
     const idsP = Object.keys(ped), idsR = Object.keys(rec);
-    for (let i = 0; i < idsP.length; i += 400) {
+    for (let i = 0; i < idsP.length; i += 200) {
       const b = writeBatch(db);
-      idsP.slice(i, i + 400).forEach(id => b.delete(doc(db, 'pedidos', id)));
+      idsP.slice(i, i + 200).forEach(id => { b.delete(doc(db, 'pedidos', id)); b.delete(doc(db, 'codigos', id)); });
       await b.commit();
     }
     for (let i = 0; i < idsR.length; i += 400) {
@@ -543,11 +543,14 @@ const acoes = {
     const recOk = Object.values(rec).filter(r => r.loja == uid && r.ok && !r.estornada).reduce((n, r) => n + Number(r.v || 0), 0);
     const gasto = Object.values(ped).filter(p => p.loja == uid && p.st != 'cancelado').reduce((n, p) => n + Number(p.p || 0), 0);
     if (recOk - gasto < Number(a.p || 0)) return say('Saldo insuficiente para essa corrida. Faça uma recarga.');
-    await addDoc(collection(db, 'pedidos'), {
+    const novo = doc(collection(db, 'pedidos')), lote = writeBatch(db);
+    lote.set(novo, {
       loja: uid, lojaNome: eu.nome, logo: eu.logo || '', coleta: eu.ender || '', zap: eu.fone || '',
       end: V('end'), obs: V('obsPed'), areaId: a.id || slug(a.n), areaNome: a.n, p: Number(a.p), t: Number(a.t),
-      st: 'aberto', codigo: gerarCodigo(), boy: '', boyNome: '', boyFone: '', pagoBoy: false, q: Date.now()
+      st: 'aberto', boy: '', boyNome: '', boyFone: '', pagoBoy: false, q: Date.now()
     });
+    lote.set(doc(db, 'codigos', novo.id), { loja: uid, codigo: gerarCodigo() });
+    await lote.commit();
     $('end').value = ''; $('obsPed').value = ''; say('Chamado enviado.');
   },
   aceitar: async id => {
@@ -565,13 +568,15 @@ const acoes = {
     say('Pedido coletado! Em rota de entrega.');
   },
   entregar: async id => {
-    const p = ped[id];
-    if (p?.codigo) {
-      const dig = prompt('Digite o código de 4 dígitos informado pela loja/cliente (ou deixe em branco e confirme só se não tiver):');
-      if (dig === null) return;
-      if (dig.trim() && dig.trim() != String(p.codigo)) return say('Código incorreto. Confira com a loja ou cliente.');
+    const dig = prompt('Digite o código de 4 dígitos informado pela loja ou pelo cliente:');
+    if (dig === null) return;
+    if (!/^\d{4}$/.test(dig.trim())) return say('O código de 4 dígitos é obrigatório.');
+    try {
+      await updateDoc(doc(db, 'pedidos', id), { st: 'entregue', entregueEm: Date.now(), pagoBoy: false, codigoDigitado: dig.trim() });
+    } catch (x) {
+      if (x.code == 'permission-denied') return say('Código incorreto. Confira com a loja ou cliente.');
+      throw x;
     }
-    await updateDoc(doc(db, 'pedidos', id), { st: 'entregue', entregueEm: Date.now(), pagoBoy: false });
     say('Entrega concluída!');
   },
   aprovar: id => updateDoc(doc(db, 'users', id), { ok: !users[id].ok }),
@@ -639,7 +644,7 @@ document.addEventListener('click', async e => {
 
 onAuthStateChanged(auth, u => {
   subs.forEach(f => f()); subs = []; vistos = new Set(); inicio = Date.now();
-  ped = {}; partes = []; pedidosAbertos = new Set(); lojasAbertas = new Set(); users = {}; rec = {}; acertos = {}; pix = ''; aba = ''; eu = null; areas = [];
+  ped = {}; partes = []; pedidosAbertos = new Set(); lojasAbertas = new Set(); users = {}; rec = {}; acertos = {}; codigos = {}; pix = ''; aba = ''; eu = null; areas = [];
   menuConfigAberto = false; confirmarSaida = false; uid = u?.uid; say(''); tela();
   if (!uid) return;
 
@@ -650,7 +655,10 @@ onAuthStateChanged(auth, u => {
 
   if (T == 'admin') ouvir(doc(db, 'config', 'pix'), d => { pix = d.data()?.k || ''; draw(); });
 
+  const lerCodigos = q => ouvir(q, s => { codigos = {}; s.forEach(d => codigos[d.id] = d.data().codigo); draw(); });
+
   if (T == 'admin') {
+    lerCodigos(collection(db, 'codigos'));
     pedidos(P); recargas(C); lerAcertos(A);
     ouvir(collection(db, 'users'), s => { users = {}; s.forEach(d => users[d.id] = { ...d.data(), id: d.id }); draw(); });
     return;
@@ -663,6 +671,7 @@ onAuthStateChanged(auth, u => {
       ligado = true;
       if (T == 'loja') {
         ouvir(doc(db, 'config', 'pix'), d => { pix = d.data()?.k || ''; draw(); });
+        lerCodigos(query(collection(db, 'codigos'), where('loja', '==', uid)));
         pedidos(query(P, where('loja', '==', uid)));
         recargas(query(C, where('loja', '==', uid)));
       } else {
