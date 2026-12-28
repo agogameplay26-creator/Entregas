@@ -72,9 +72,9 @@ button[data-a=esqueci]{background:none;text-decoration:underline}
 .mini{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px}
 .arq{padding:12px;border:2px dashed #cfd6e0;border-radius:12px;font-weight:700;display:block;margin-top:10px}.arq input{display:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtro.on{background:#14213d;color:#fff;border-color:#14213d}
-.obs{font-size:.82rem;color:#334155;background:#f8fafc;border-left:3px solid #cbd5e1;padding:6px 8px;margin-top:6px;border-radius:4px}`;
+.obs{font-size:.82rem;color:#334155;background:#f8fafc;border-left:3px solid #cbd5e1;padding:6px 8px;margin-top:6px;border-radius:4px}.lista-ped{display:flex;flex-direction:column;gap:8px;margin-top:8px}.item-ped{background:rgba(255,255,255,.96);border:1px solid #e2e7ee;border-left:5px solid #ffc400;border-radius:12px;overflow:hidden}.item-ped-resumo{width:100%;margin:0;padding:11px 12px;background:transparent;color:#17222e;border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:600}.item-ped-esq{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.item-ped-txt{min-width:0;flex:1}.item-ped-titulo{display:block;font-weight:700;font-size:.95rem;color:#14213d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-ped-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:.78rem;color:#5b6878}.item-ped-dir{display:flex;align-items:center;gap:8px;flex:0 0 auto}.item-ped-valor{font-weight:800;font-size:.98rem;color:#14213d;white-space:nowrap}.item-ped-seta{font-size:.85rem;color:#5b6878}.item-ped-detalhe{padding:0 12px 12px;border-top:1px solid #eef2f6;background:#fafbfd}.item-ped .mini{width:34px;height:34px;margin-right:0;flex:0 0 auto}.item-ped .st{padding:2px 8px;font-size:.72rem}`;
 
-let logo = '', modo = 'entrar', menuConfigAberto = false, confirmarSaida = false;
+let logo = '', modo = 'entrar', menuConfigAberto = false, confirmarSaida = false, pedidosAbertos = new Set();
 auth.languageCode = 'pt-BR';
 const TITULO = document.querySelector('h1').textContent;
 const img = (u, c) => String(u || '').startsWith('data:image/') ? `<img class="${c}" src="${E(u)}" alt="">` : '';
@@ -341,7 +341,13 @@ function draw() {
     else if (p.st == 'coletado') h += btn('entregar', p.id, 'Confirmar entrega (pedir código)');
     return h;
   };
-  const um = p => card(info(p) + extra(p) + acoesBoy(p));
+  const um = p => {
+    const aberto = pedidosAbertos.has(p.id);
+    const acertoTxt = p.st == 'entregue' ? ` · ${p.pagoBoy ? 'Pago' : 'Pendente'}` : '';
+    const subTxt = `${E(p.end || '')}${acertoTxt}`;
+    const detalhe = `<div class="item-ped-detalhe">${info(p)}${extra(p)}${acoesBoy(p)}</div>`;
+    return `<div class="item-ped"><button type="button" class="item-ped-resumo" data-a="togglePed" data-i="${E(p.id)}" aria-expanded="${aberto ? 'true' : 'false'}"><span class="item-ped-esq">${img(p.logo, 'mini')}<span class="item-ped-txt"><span class="item-ped-titulo">${E(p.areaNome || 'Pedido')}</span><span class="item-ped-sub"><span class="st ${E(p.st)}">${labelSt[p.st] || E(p.st)}</span><span>${subTxt}</span></span></span></span><span class="item-ped-dir"><span class="item-ped-valor">${R(p.p)}</span><span class="item-ped-seta">${aberto ? '▲' : '▼'}</span></span></button>${aberto ? detalhe : ''}</div>`;
+  };
 
   const passaFiltro = p => {
     if (T != 'motoboy' || p.st != 'entregue' || filtroBoy == 'tudo') return true;
@@ -352,7 +358,7 @@ function draw() {
 
   const grupo = sts => sts.map(([st, titulo]) => {
     const g = l.filter(p => p.st == st && passaFiltro(p));
-    return g.length ? `<h2>${titulo} (${g.length})</h2>` + g.map(um).join('') : '';
+    return g.length ? `<h2>${titulo} (${g.length})</h2><div class="lista-ped">` + g.map(um).join('') + '</div>' : '';
   }).join('') || card('Nenhum chamado no momento.');
 
   const pessoa = u => card(`${img(u.logo, 'mini')}<b>${E(u.nome)}</b> ${E(u.veiculo)}<br>${u.ender ? E(u.ender) + '<br>' : ''}${E(u.fone)}${u.pix ? '<br>Pix: ' + E(u.pix) : ''}${u.cnh ? '<br>CNH ' + E(u.cnh) : ''}<div class="linha">${btn('aprovar', u.id, u.ok ? 'Bloquear' : 'Aprovar')}${btn('apagarU', u.id, 'Apagar')}</div>`);
@@ -369,6 +375,11 @@ function draw() {
 
 const acoes = {
   filtro: i => { filtroBoy = i; draw(); },
+  togglePed: id => {
+    if (pedidosAbertos.has(id)) pedidosAbertos.delete(id);
+    else pedidosAbertos.add(id);
+    draw();
+  },
   abrirConfig: () => { menuConfigAberto = !menuConfigAberto; confirmarSaida = false; draw(); },
   fecharConfig: () => { menuConfigAberto = false; confirmarSaida = false; draw(); },
   irPerfil: () => { menuConfigAberto = false; confirmarSaida = false; aba = 'perfil'; draw(); },
@@ -579,7 +590,7 @@ document.addEventListener('click', async e => {
 
 onAuthStateChanged(auth, u => {
   subs.forEach(f => f()); subs = []; vistos = new Set(); inicio = Date.now();
-  ped = {}; partes = []; users = {}; rec = {}; acertos = {}; pix = ''; aba = ''; eu = null; areas = [];
+  ped = {}; partes = []; pedidosAbertos = new Set(); users = {}; rec = {}; acertos = {}; pix = ''; aba = ''; eu = null; areas = [];
   menuConfigAberto = false; confirmarSaida = false; uid = u?.uid; say(''); tela();
   if (!uid) return;
 
