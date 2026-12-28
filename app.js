@@ -24,6 +24,7 @@ const R = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
 const card = h => `<div class="c">${h}</div>`;
 const btn = (a, i, t) => `<button data-a="${a}" data-i="${E(i)}">${t}</button>`;
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const gerarCodigo = () => String(Math.floor(1000 + Math.random() * 9000));
 
 let uid, eu, areas = [], ped = {}, users = {}, subs = [], partes = [], rec = {}, acertos = {}, pix = '', aba = '', filtroBoy = 'hoje';
 
@@ -52,23 +53,26 @@ document.head.querySelector('style').textContent = `:root{color-scheme:light}bod
 h1{margin:0 -16px 16px;padding:14px 16px;background:#14213d;color:#fff;font-size:1.15rem;border-bottom:4px solid #ffc400}h2{font-size:.95rem;margin:14px 0 4px}
 input,select{font:inherit;width:100%;box-sizing:border-box;padding:11px;margin-top:10px;border:1px solid #cfd6e0;border-radius:12px;background:#fff;color:#17222e}
 button{font:inherit;font-weight:700;width:100%;padding:11px;margin-top:8px;border:0;border-radius:12px;background:#ffc400;color:#14213d;cursor:pointer}button:disabled{opacity:.5}
-button[data-a=sair],button[data-a=modo],button[data-a=reenviar],button[data-a=copiar],button[data-a=copiarPix],button[data-a=filtro]{background:#fff;border:1px solid #cfd6e0}
+button[data-a=sair],button[data-a=modo],button[data-a=reenviar],button[data-a=copiar],button[data-a=copiarPix],button[data-a=copiarResumo],button[data-a=filtro]{background:#fff;border:1px solid #cfd6e0}
 button[data-a=sair]{margin-top:32px;color:#a32626}
-nav{display:flex;margin:0 -16px 8px;position:sticky;top:0;background:#fff;z-index:2;overflow-x:auto}button[data-a=aba]{flex:1;min-width:68px;border:0;border-radius:0;margin:0;padding:12px 4px;font-size:.82rem}
+nav{display:flex;margin:0 -16px 8px;position:sticky;top:0;background:#fff;z-index:2;overflow-x:auto}button[data-a=aba]{flex:1;min-width:66px;border:0;border-radius:0;margin:0;padding:12px 4px;font-size:.8rem}
 .bola{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:#d92d20;color:#fff;font:700 .75rem/18px system-ui}.bola:empty{display:none}button[data-a=aba].on{background:#14213d;color:#fff}
 label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margin:0 6px 0 0}
 .c{background:#fff;border:1px solid #e2e7ee;border-radius:12px;padding:10px 12px;margin-top:8px}small{color:#5b6878}
-.preco{font-size:1.1rem;font-weight:800;margin:2px 0}.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#fff0b8}.st.aceito{background:#d5e6ff}.st.entregue{background:#d3f2dc}.st.cancelado{background:#fdecec;color:#a32626}
+.preco{font-size:1.1rem;font-weight:800;margin:2px 0}.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#fff0b8}
+.st.aceito{background:#d5e6ff}.st.coletado{background:#e9d5ff;color:#581c87}.st.entregue{background:#d3f2dc;color:#14532d}.st.cancelado{background:#fdecec;color:#a32626}
+.cod{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:#14213d;color:#ffc400;font-weight:800;letter-spacing:2px;font-size:.95rem}
 #msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;padding:14px;border-radius:12px;background:#14213d;color:#fff;z-index:10}#msg:empty{display:none}
 .zap{display:block;margin-top:8px;padding:11px;border-radius:12px;background:#1f8f4e;color:#fff;font-weight:700;text-align:center;text-decoration:none}
 .linha{display:flex;gap:8px;flex-wrap:wrap}.linha>button{flex:1;min-width:90px}
-button[data-a=cancelar],button[data-a=apagarU],button[data-a=apagarP],button[data-a=apagarB],button[data-a=limpar]{background:#fdecec;color:#a32626}
+button[data-a=cancelar],button[data-a=apagarU],button[data-a=apagarP],button[data-a=apagarB],button[data-a=limpar],button[data-a=estornarAcerto],button[data-a=estornarRec]{background:#fdecec;color:#a32626}
 button[data-a=esqueci]{background:none;text-decoration:underline}
 .boas{padding:12px 0 4px;text-align:center}.boas h2{font-size:1.4rem;margin:8px 0}.centro{text-align:center}
 .foto{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:8px auto;display:flex;align-items:center;justify-content:center;background:#eef1f5;color:#5b6878;border:3px solid #ffc400}
 .mini{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px}
 .arq{padding:12px;border:2px dashed #cfd6e0;border-radius:12px;font-weight:700;display:block;margin-top:10px}.arq input{display:none}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtro.on{background:#14213d;color:#fff;border-color:#14213d}`;
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtro.on{background:#14213d;color:#fff;border-color:#14213d}
+.obs{font-size:.82rem;color:#334155;background:#f8fafc;border-left:3px solid #cbd5e1;padding:6px 8px;margin-top:6px;border-radius:4px}`;
 
 let logo = '', modo = 'entrar';
 auth.languageCode = 'pt-BR';
@@ -85,7 +89,7 @@ document.addEventListener('change', e => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 200);
     x.drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, 200, 200);
     logo = c.toDataURL('image/jpeg', .8);
-    $('previa').innerHTML = img(logo, 'foto');
+    if ($('previa')) $('previa').innerHTML = img(logo, 'foto');
     URL.revokeObjectURL(i.src);
   };
   i.onerror = () => say('Não consegui abrir essa imagem.');
@@ -109,6 +113,14 @@ function ler() {
     if (!$('ac').checked || (u.veiculo == 'Moto' && !u.cnh)) { say('Preencha a CNH e marque a declaração.'); return; }
   }
   return u;
+}
+
+function formPerfil() {
+  if (!eu) return '';
+  if (T == 'loja') {
+    return card(`<h2>Meu perfil</h2><input id="pNome" placeholder="Nome da loja" value="${E(eu.nome)}"><input id="pFone" type="tel" placeholder="WhatsApp com DDD" value="${E(eu.fone)}"><input id="pEnder" placeholder="Endereço da loja" value="${E(eu.ender)}">${btn('salvarPerfil', '', 'Salvar alterações')}`);
+  }
+  return card(`<h2>Meu perfil</h2><input id="pNome" placeholder="Nome completo" value="${E(eu.nome)}"><input id="pFone" type="tel" placeholder="WhatsApp com DDD" value="${E(eu.fone)}"><input id="pPix" placeholder="Sua chave Pix" value="${E(eu.pix)}"><select id="pVei"><option ${eu.veiculo == 'Moto' ? 'selected' : ''}>Moto</option><option ${eu.veiculo == 'Bicicleta' ? 'selected' : ''}>Bicicleta</option></select><input id="pCnh" placeholder="CNH (só para moto)" value="${E(eu.cnh)}">${btn('salvarPerfil', '', 'Salvar alterações')}`);
 }
 
 function tela() {
@@ -147,13 +159,15 @@ function tela() {
   if (eu.tipo != T) return $('v').innerHTML = card('Essa conta é de outro app.') + btn('sair', '', 'Sair');
   if (!eu.ok) return $('v').innerHTML = card('Cadastro em análise. Aguarde a aprovação.') + btn('sair', '', 'Sair');
   $('v').innerHTML = (T == 'loja'
-    ? barra([['novo', 'Chamar'], ['ent', 'Entregas'], ['rec', 'Recarga']]) +
-      sec('novo', '<div id="saldoChamada"></div><div class="c"><input id="end" placeholder="Endereço da entrega"><select id="area"></select>' + btn('chamar', '', 'Chamar entregador') + '</div>') +
+    ? barra([['novo', 'Chamar'], ['ent', 'Entregas'], ['rec', 'Recarga'], ['perfil', 'Perfil']]) +
+      sec('novo', '<div id="saldoChamada"></div><div class="c"><input id="end" placeholder="Endereço da entrega"><select id="area"></select><input id="obsPed" placeholder="Observação (ex.: troco, apto, cliente) - opcional">' + btn('chamar', '', 'Chamar entregador') + '</div>') +
       sec('ent', '<div id="lista"></div>') +
-      sec('rec', '<div id="saldo"></div><div id="pix"></div>' + btn('copiar', '', 'Copiar chave Pix') + '<input id="valor" type="number" step="0.01" placeholder="Valor pago (R$)"><button data-a="recarregar">Já paguei</button><div id="hist"></div>')
-    : barra([['disp', 'Disponíveis'], ['ent', 'Minhas corridas']]) +
+      sec('rec', '<div id="saldo"></div><div id="pix"></div>' + btn('copiar', '', 'Copiar chave Pix') + '<input id="valor" type="number" step="0.01" placeholder="Valor pago (R$)"><input id="obsRec" placeholder="Comprovante / ID Pix (opcional)">' + btn('recarregar', '', 'Já paguei') + '<div id="hist"></div>') +
+      sec('perfil', formPerfil())
+    : barra([['disp', 'Disponíveis'], ['ent', 'Minhas'], ['perfil', 'Perfil']]) +
       sec('disp', '<div id="disp"></div>') +
-      sec('ent', '<div id="boyResumo"></div><div class="linha"><button class="filtro" data-a="filtro" data-i="hoje">Hoje</button><button class="filtro" data-a="filtro" data-i="7d">7 dias</button><button class="filtro" data-a="filtro" data-i="tudo">Tudo</button></div><div id="lista"></div>')
+      sec('ent', '<div id="boyResumo"></div><div class="linha"><button class="filtro" data-a="filtro" data-i="hoje">Hoje</button><button class="filtro" data-a="filtro" data-i="7d">7 dias</button><button class="filtro" data-a="filtro" data-i="tudo">Tudo</button></div><div id="lista"></div>') +
+      sec('perfil', formPerfil())
   ) + btn('sair', '', 'Sair');
   draw();
 }
@@ -173,9 +187,9 @@ function avisos() {
   const P = Object.values(ped), C = Object.values(rec), U = Object.values(users), abertos = P.filter(p => p.st == 'aberto');
   const pendentesBoy = P.filter(p => p.st == 'entregue' && !p.pagoBoy);
   const g = T == 'admin'
-    ? { ent: abertos, acertos: pendentesBoy, lojas: U.filter(u => !u.ok && u.tipo == 'loja'), moto: U.filter(u => !u.ok && u.tipo == 'motoboy'), rec: C.filter(r => !r.ok) }
-    : T == 'loja' ? { ent: P.filter(p => p.st == 'aceito') }
-    : { disp: abertos, ent: P.filter(p => p.st == 'aceito') };
+    ? { ent: abertos, acertos: pendentesBoy, lojas: U.filter(u => !u.ok && u.tipo == 'loja'), moto: U.filter(u => !u.ok && u.tipo == 'motoboy'), rec: C.filter(r => !r.ok && !r.estornada) }
+    : T == 'loja' ? { ent: P.filter(p => p.st == 'aceito' || p.st == 'coletado') }
+    : { disp: abertos, ent: P.filter(p => p.st == 'aceito' || p.st == 'coletado') };
   let novo = false;
   for (const k in g) {
     g[k].forEach(x => { const id = k + x.id; if (!vistos.has(id)) { vistos.add(id); novo = true; } });
@@ -195,14 +209,14 @@ function draw() {
   const R2 = Object.values(rec).sort((a, b) => (b.q || 0) - (a.q || 0));
   const A2 = Object.values(acertos).sort((a, b) => (b.q || 0) - (a.q || 0));
 
-  // Loja paga o valor completo (p) das corridas não canceladas
   const saldoLoja = id => {
-    const recOk = R2.filter(r => r.loja == id && r.ok).reduce((n, r) => n + Number(r.v || 0), 0);
+    const recOk = R2.filter(r => r.loja == id && r.ok && !r.estornada).reduce((n, r) => n + Number(r.v || 0), 0);
     const gasto = l.filter(p => p.loja == id && p.st != 'cancelado').reduce((n, p) => n + Number(p.p || 0), 0);
     return recOk - gasto;
   };
 
-  const info = p => `<span class="st ${E(p.st)}">${{ aberto: 'Aguardando', aceito: 'Em entrega', entregue: 'Entregue', cancelado: 'Cancelado' }[p.st] || E(p.st)}</span><div class="preco">${img(p.logo, 'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}<br><small>${p.coleta ? 'Retirar em: ' + E(p.coleta) + '<br>' : ''}${E(p.lojaNome)}${p.boyNome ? ' · Entregador: ' + E(p.boyNome) : ''}${p.st == 'entregue' ? ' · Acerto: ' + (p.pagoBoy ? 'Pago' : 'Pendente') : ''}</small>`;
+  const labelSt = { aberto: 'Aguardando', aceito: 'Aceito (indo retirar)', coletado: 'Coletado (em entrega)', entregue: 'Entregue', cancelado: 'Cancelado' };
+  const info = p => `<span class="st ${E(p.st)}">${labelSt[p.st] || E(p.st)}</span><div class="preco">${img(p.logo, 'mini')}${R(p.p)}</div><b>${E(p.areaNome)}</b><br>${E(p.end)}${p.obs ? `<div class="obs">${E(p.obs)}</div>` : ''}<br><small>${p.coleta ? 'Retirar em: ' + E(p.coleta) + '<br>' : ''}${E(p.lojaNome)}${p.boyNome ? ' · Entregador: ' + E(p.boyNome) : ''}${p.st == 'entregue' ? ' · Acerto: ' + (p.pagoBoy ? 'Pago' : 'Pendente') : ''}</small>${(T == 'loja' || T == 'admin') && p.codigo && p.st != 'entregue' && p.st != 'cancelado' ? `<br><span class="cod">Cód: ${E(p.codigo)}</span>` : ''}`;
 
   const s = $('area');
   if (s) {
@@ -242,15 +256,16 @@ function draw() {
     const listaPend = Object.values(porBoy).sort((a, b) => b.total - a.total);
     $('acertosPainel').innerHTML =
       '<h2>Pendentes para acerto</h2>' +
+      (listaPend.length ? btn('copiarResumo', '', 'Copiar resumo do dia (WhatsApp)') : '') +
       (listaPend.length ? listaPend.map(b => {
         const u = users[b.id] || {};
         return card(`<b>${E(b.nome)}</b> · ${b.corridas} corrida(s)<br>Repasse: <b>${R(b.total)}</b> <small>(taxa app: ${R(b.taxa)})</small><br><small>Pix: ${E(u.pix || 'não informado')}</small><div class="linha">${u.pix ? btn('copiarPix', u.pix, 'Copiar Pix') : ''}${btn('acertarBoy', b.id, 'Dar baixa (acerto)')}</div>`);
       }).join('') : card('Nenhum acerto pendente.')) +
       '<h2>Histórico de acertos</h2>' +
-      (A2.length ? A2.map(a => card(`<b>${E(a.boyNome)}</b> · ${a.corridas} corrida(s)<br>Pago: <b>${R(a.valor)}</b><br><small>${new Date(a.q).toLocaleString('pt-BR')}</small>`)).join('') : card('Nenhum acerto registrado ainda.'));
+      (A2.length ? A2.map(a => card(`<b>${E(a.boyNome)}</b> · ${a.corridas} corrida(s) ${a.estornado ? '<span class="st cancelado">Estornado</span>' : ''}<br>Pago: <b>${R(a.valor)}</b>${a.obs ? `<div class="obs">Ref: ${E(a.obs)}</div>` : ''}<br><small>${new Date(a.q).toLocaleString('pt-BR')}</small>${a.estornado ? '' : btn('estornarAcerto', a.id, 'Estornar acerto')}`)).join('') : card('Nenhum acerto registrado ainda.'));
   }
 
-  const rc = r => `${E(r.lojaNome)}: <b>${R(r.v)}</b><br><small>${new Date(r.q).toLocaleString('pt-BR')} - ${r.ok ? 'confirmada' : 'aguardando'}</small>`;
+  const rc = r => `${E(r.lojaNome)}: <b>${R(r.v)}</b> ${r.estornada ? '<span class="st cancelado">Estornada</span>' : ''}${r.obs ? `<div class="obs">Ref: ${E(r.obs)}</div>` : ''}<br><small>${new Date(r.q).toLocaleString('pt-BR')} - ${r.estornada ? 'estornada' : r.ok ? 'confirmada' : 'aguardando'}</small>`;
   if ($('saldo')) {
     const sAtual = saldoLoja(uid);
     $('saldo').innerHTML = card('Seu saldo: <b>' + R(sAtual) + '</b>');
@@ -265,14 +280,14 @@ function draw() {
     $('recs').innerHTML =
       (pix ? card('Pix atual: ' + E(pix)) : '') +
       Object.values(users).filter(u => u.tipo == 'loja').map(u => card(E(u.nome) + ' - saldo ' + R(saldoLoja(u.id)))).join('') +
-      R2.map(r => card(rc(r) + (r.ok ? '' : btn('confirmar', r.id, 'Confirmar (conferi no banco)')))).join('');
+      R2.map(r => card(rc(r) + (r.estornada ? '' : r.ok ? btn('estornarRec', r.id, 'Estornar recarga') : btn('confirmar', r.id, 'Confirmar (conferi no banco)')))).join('');
   }
 
   if (T == 'motoboy' && $('boyResumo')) {
     const minhas = l.filter(p => p.boy == uid && p.st == 'entregue');
     const pendente = minhas.filter(p => !p.pagoBoy).reduce((n, p) => n + (Number(p.p || 0) - Number(p.t || 0)), 0);
     const hoje = minhas.filter(p => (p.entregueEm || p.q || 0) >= inicioHoje()).reduce((n, p) => n + (Number(p.p || 0) - Number(p.t || 0)), 0);
-    const meusAcertos = A2.filter(a => a.boy == uid);
+    const meusAcertos = A2.filter(a => a.boy == uid && !a.estornado);
     $('boyResumo').innerHTML =
       `<div class="grid2">${card('A receber (acerto)<br><b>' + R(pendente) + '</b>')}${card('Entregue hoje<br><b>' + R(hoje) + '</b>')}</div>` +
       (meusAcertos.length ? card('<b>Últimos acertos recebidos</b><br>' + meusAcertos.slice(0, 5).map(a => `<small>${new Date(a.q).toLocaleDateString('pt-BR')}: ${R(a.valor)} (${a.corridas} corridas)</small>`).join('<br>')) : '');
@@ -286,11 +301,17 @@ function draw() {
     if (!(n.startsWith('55') && n.length > 11)) n = '55' + n;
     return `<a class="zap" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp ${t}</a>`;
   };
-  const extra = p => T == 'motoboy' && p.boy == uid && p.st == 'aceito' ? zap(p.zap, 'da loja')
-    : T == 'loja' ? (p.st == 'aceito' ? zap(p.boyFone, 'do entregador') : p.st == 'aberto' ? btn('cancelar', p.id, 'Cancelar chamado') : '') : '';
-  const um = p => card(info(p) + extra(p) + (T == 'motoboy'
-    ? `<br>Seu repasse no acerto: <b>${R(Number(p.p || 0) - Number(p.t || 0))}</b>` + (p.st == 'aberto' ? btn('aceitar', p.id, 'Aceitar corrida') : p.st == 'aceito' ? btn('entregar', p.id, 'Marcar como entregue') : '')
-    : ''));
+  const extra = p => T == 'motoboy' && p.boy == uid && (p.st == 'aceito' || p.st == 'coletado') ? zap(p.zap, 'da loja')
+    : T == 'loja' ? ((p.st == 'aceito' || p.st == 'coletado') ? zap(p.boyFone, 'do entregador') : p.st == 'aberto' ? btn('cancelar', p.id, 'Cancelar chamado') : '') : '';
+  const acoesBoy = p => {
+    if (T != 'motoboy') return '';
+    let h = `<br>Seu repasse no acerto: <b>${R(Number(p.p || 0) - Number(p.t || 0))}</b>`;
+    if (p.st == 'aberto') h += btn('aceitar', p.id, 'Aceitar corrida');
+    else if (p.st == 'aceito') h += btn('coletar', p.id, 'Marcar como coletado (saí para entrega)');
+    else if (p.st == 'coletado') h += btn('entregar', p.id, 'Confirmar entrega (pedir código)');
+    return h;
+  };
+  const um = p => card(info(p) + extra(p) + acoesBoy(p));
 
   const passaFiltro = p => {
     if (T != 'motoboy' || p.st != 'entregue' || filtroBoy == 'tudo') return true;
@@ -311,11 +332,28 @@ function draw() {
   if ($('moto')) $('moto').innerHTML = pessoas('motoboy');
   $('lista').innerHTML = T == 'admin'
     ? pessoas('loja')
-    : grupo(T == 'motoboy' ? [['aceito', 'Em entrega'], ['entregue', 'Entregues']] : [['aberto', 'Aguardando entregador'], ['aceito', 'Em entrega'], ['entregue', 'Entregues'], ['cancelado', 'Cancelados']]);
+    : grupo(T == 'motoboy'
+      ? [['aceito', 'Indo retirar'], ['coletado', 'Em entrega'], ['entregue', 'Entregues']]
+      : [['aberto', 'Aguardando entregador'], ['aceito', 'Aceito (indo retirar)'], ['coletado', 'Coletado (em entrega)'], ['entregue', 'Entregues'], ['cancelado', 'Cancelados']]);
 }
 
 const acoes = {
   filtro: i => { filtroBoy = i; draw(); },
+  salvarPerfil: async () => {
+    const nome = V('pNome'), fone = V('pFone');
+    if (!nome || fone.replace(/\D/g, '').length < 10) return say('Preencha nome e WhatsApp válidos.');
+    if (T == 'loja') {
+      const ender = V('pEnder');
+      if (!ender) return say('Informe o endereço da loja.');
+      await updateDoc(doc(db, 'users', uid), { nome, fone, ender });
+    } else {
+      const pixBoy = V('pPix'), veiculo = V('pVei'), cnh = veiculo == 'Moto' ? V('pCnh') : '';
+      if (!pixBoy) return say('Informe sua chave Pix.');
+      if (veiculo == 'Moto' && !cnh) return say('Informe sua CNH.');
+      await updateDoc(doc(db, 'users', uid), { nome, fone, pix: pixBoy, veiculo, cnh });
+    }
+    say('Perfil atualizado com sucesso!');
+  },
   cancelar: async id => {
     if (!confirm('Cancelar este chamado?')) return;
     await runTransaction(db, async tx => {
@@ -347,13 +385,41 @@ const acoes = {
   aba: i => { aba = i; draw(); },
   copiar: async () => { if (!pix) return say('Sem chave cadastrada.'); await navigator.clipboard.writeText(pix); say('Chave copiada.'); },
   copiarPix: async chave => { await navigator.clipboard.writeText(chave); say('Pix do entregador copiado.'); },
+  copiarResumo: async () => {
+    const pendentes = Object.values(ped).filter(p => p.st == 'entregue' && !p.pagoBoy);
+    if (!pendentes.length) return say('Nenhum acerto pendente.');
+    const porBoy = {};
+    pendentes.forEach(p => {
+      const id = p.boy || 'sem-id';
+      if (!porBoy[id]) porBoy[id] = { id, nome: p.boyNome || 'Entregador', corridas: 0, total: 0, taxa: 0 };
+      porBoy[id].corridas += 1;
+      porBoy[id].total += Number(p.p || 0) - Number(p.t || 0);
+      porBoy[id].taxa += Number(p.t || 0);
+    });
+    const data = new Date().toLocaleDateString('pt-BR');
+    let totRep = 0, totTaxa = 0;
+    const linhas = [`*FECHAMENTO DE ENTREGAS - ${data}*`, ''];
+    Object.values(porBoy).sort((a, b) => b.total - a.total).forEach(b => {
+      const px = users[b.id]?.pix || 'não informado';
+      totRep += b.total; totTaxa += b.taxa;
+      linhas.push(`• *${b.nome}*: ${b.corridas} corrida(s) | ${R(b.total)} | Pix: ${px}`);
+    });
+    linhas.push('', `Total a pagar: *${R(totRep)}*`, `Taxa do app: *${R(totTaxa)}*`);
+    await navigator.clipboard.writeText(linhas.join('\n'));
+    say('Resumo do dia copiado para colar no WhatsApp.');
+  },
   recarregar: async () => {
-    const v = +V('valor');
+    const v = +V('valor'), obs = V('obsRec');
     if (!(v > 0)) return say('Digite o valor pago.');
-    await addDoc(collection(db, 'recargas'), { loja: uid, lojaNome: eu.nome, v, ok: false, q: Date.now() });
-    $('valor').value = ''; say('Enviado. Aguarde a confirmação.');
+    await addDoc(collection(db, 'recargas'), { loja: uid, lojaNome: eu.nome, v, obs, ok: false, estornada: false, q: Date.now() });
+    $('valor').value = ''; $('obsRec').value = ''; say('Enviado. Aguarde a confirmação.');
   },
   confirmar: id => updateDoc(doc(db, 'recargas', id), { ok: true, confirmadoEm: Date.now() }),
+  estornarRec: async id => {
+    if (!confirm('Estornar esta recarga? O valor será descontado do saldo da loja.')) return;
+    await updateDoc(doc(db, 'recargas', id), { estornada: true, estornadaEm: Date.now() });
+    say('Recarga estornada.');
+  },
   salvarpix: async () => { if (!V('chave')) return say('Digite a chave.'); await setDoc(doc(db, 'config', 'pix'), { k: V('chave') }); $('chave').value = ''; say('Pix salvo.'); },
   entrar: () => entrar(auth, V('email'), V('senha')),
   criar: async () => {
@@ -378,15 +444,15 @@ const acoes = {
   chamar: async () => {
     const areaId = V('area'), a = areas.find(x => (x.id || slug(x.n)) == areaId);
     if (!a || !V('end')) return say('Preencha o endereço e o bairro.');
-    const recOk = Object.values(rec).filter(r => r.loja == uid && r.ok).reduce((n, r) => n + Number(r.v || 0), 0);
+    const recOk = Object.values(rec).filter(r => r.loja == uid && r.ok && !r.estornada).reduce((n, r) => n + Number(r.v || 0), 0);
     const gasto = Object.values(ped).filter(p => p.loja == uid && p.st != 'cancelado').reduce((n, p) => n + Number(p.p || 0), 0);
     if (recOk - gasto < Number(a.p || 0)) return say('Saldo insuficiente para essa corrida. Faça uma recarga.');
     await addDoc(collection(db, 'pedidos'), {
       loja: uid, lojaNome: eu.nome, logo: eu.logo || '', coleta: eu.ender || '', zap: eu.fone || '',
-      end: V('end'), areaId: a.id || slug(a.n), areaNome: a.n, p: Number(a.p), t: Number(a.t),
-      st: 'aberto', boy: '', boyNome: '', boyFone: '', pagoBoy: false, q: Date.now()
+      end: V('end'), obs: V('obsPed'), areaId: a.id || slug(a.n), areaNome: a.n, p: Number(a.p), t: Number(a.t),
+      st: 'aberto', codigo: gerarCodigo(), boy: '', boyNome: '', boyFone: '', pagoBoy: false, q: Date.now()
     });
-    $('end').value = ''; say('Chamado enviado.');
+    $('end').value = ''; $('obsPed').value = ''; say('Chamado enviado.');
   },
   aceitar: async id => {
     await runTransaction(db, async tx => {
@@ -396,9 +462,22 @@ const acoes = {
       if (snap.data().st != 'aberto') throw new Error('Essa corrida já foi aceita por outro entregador.');
       tx.update(ref, { st: 'aceito', boy: uid, boyNome: eu.nome, boyFone: eu.fone, aceitoEm: Date.now() });
     });
-    say('Corrida aceita!');
+    say('Corrida aceita! Vá até a loja retirar.');
   },
-  entregar: id => updateDoc(doc(db, 'pedidos', id), { st: 'entregue', entregueEm: Date.now(), pagoBoy: false }),
+  coletar: async id => {
+    await updateDoc(doc(db, 'pedidos', id), { st: 'coletado', coletadoEm: Date.now() });
+    say('Pedido coletado! Em rota de entrega.');
+  },
+  entregar: async id => {
+    const p = ped[id];
+    if (p?.codigo) {
+      const dig = prompt('Digite o código de 4 dígitos informado pela loja/cliente (ou deixe em branco e confirme só se não tiver):');
+      if (dig === null) return;
+      if (dig.trim() && dig.trim() != String(p.codigo)) return say('Código incorreto. Confira com a loja ou cliente.');
+    }
+    await updateDoc(doc(db, 'pedidos', id), { st: 'entregue', entregueEm: Date.now(), pagoBoy: false });
+    say('Entrega concluída!');
+  },
   aprovar: id => updateDoc(doc(db, 'users', id), { ok: !users[id].ok }),
   editarB: id => {
     const a = areas.find(x => (x.id || slug(x.n)) == id); if (!a) return;
@@ -426,13 +505,27 @@ const acoes = {
     if (!pendentes.length) return say('Nenhuma corrida pendente para esse entregador.');
     const nome = pendentes[0].boyNome || users[boyId]?.nome || 'Entregador';
     const valor = pendentes.reduce((n, p) => n + (Number(p.p || 0) - Number(p.t || 0)), 0);
-    if (!confirm(`Confirmar acerto de ${R(valor)} (${pendentes.length} corrida(s)) para ${nome}?`)) return;
+    const obs = prompt(`Confirmar acerto de ${R(valor)} (${pendentes.length} corrida(s)) para ${nome}.\n\nObservação/comprovante Pix (opcional):`, '');
+    if (obs === null) return;
     const batch = writeBatch(db);
+    const pedIds = pendentes.map(p => p.id);
     pendentes.forEach(p => batch.update(doc(db, 'pedidos', p.id), { pagoBoy: true, acertoEm: Date.now() }));
     const acertoRef = doc(collection(db, 'acertos'));
-    batch.set(acertoRef, { boy: boyId, boyNome: nome, valor, corridas: pendentes.length, q: Date.now() });
+    batch.set(acertoRef, { boy: boyId, boyNome: nome, valor, corridas: pendentes.length, pedIds, obs: obs.trim(), estornado: false, q: Date.now() });
     await batch.commit();
     say(`Acerto de ${R(valor)} registrado para ${nome}.`);
+  },
+  estornarAcerto: async acertoId => {
+    const a = acertos[acertoId];
+    if (!a || a.estornado) return;
+    if (!confirm(`Estornar acerto de ${R(a.valor)} para ${a.boyNome}? As corridas voltarão a ficar pendentes.`)) return;
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'acertos', acertoId), { estornado: true, estornadoEm: Date.now() });
+    (a.pedIds || []).forEach(pid => {
+      if (ped[pid]) batch.update(doc(db, 'pedidos', pid), { pagoBoy: false, acertoEm: null });
+    });
+    await batch.commit();
+    say('Acerto estornado. As corridas voltaram para pendentes.');
   }
 };
 
