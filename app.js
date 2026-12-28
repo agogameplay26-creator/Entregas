@@ -65,16 +65,16 @@ label{display:block;margin-top:12px;font-size:.9rem}label input{width:auto;margi
 #msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;padding:14px;border-radius:12px;background:#14213d;color:#fff;z-index:10}#msg:empty{display:none}
 .zap{display:block;margin-top:8px;padding:11px;border-radius:12px;background:#1f8f4e;color:#fff;font-weight:700;text-align:center;text-decoration:none}
 .linha{display:flex;gap:8px;flex-wrap:wrap}.linha>button{flex:1;min-width:90px}
-button[data-a=cancelar],button[data-a=apagarU],button[data-a=apagarP],button[data-a=apagarB],button[data-a=limpar],button[data-a=estornarAcerto],button[data-a=estornarRec]{background:#fdecec;color:#a32626}
+button[data-a=cancelar],button[data-a=apagarU],button[data-a=apagarP],button[data-a=apagarB],button[data-a=limpar],button[data-a=limparLoja],button[data-a=estornarAcerto],button[data-a=estornarRec]{background:#fdecec;color:#a32626}
 button[data-a=esqueci]{background:none;text-decoration:underline}
 .boas{padding:12px 0 4px;text-align:center}.boas h2{font-size:1.4rem;margin:8px 0}.centro{text-align:center}
 .foto{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:8px auto;display:flex;align-items:center;justify-content:center;background:#eef1f5;color:#5b6878;border:3px solid #ffc400}
 .mini{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px}
 .arq{padding:12px;border:2px dashed #cfd6e0;border-radius:12px;font-weight:700;display:block;margin-top:10px}.arq input{display:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtro.on{background:#14213d;color:#fff;border-color:#14213d}
-.obs{font-size:.82rem;color:#334155;background:#f8fafc;border-left:3px solid #cbd5e1;padding:6px 8px;margin-top:6px;border-radius:4px}.lista-ped{display:flex;flex-direction:column;gap:8px;margin-top:8px}.item-ped{background:rgba(255,255,255,.96);border:1px solid #e2e7ee;border-left:5px solid #ffc400;border-radius:12px;overflow:hidden}.item-ped-resumo{width:100%;margin:0;padding:11px 12px;background:transparent;color:#17222e;border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:600}.item-ped-esq{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.item-ped-txt{min-width:0;flex:1}.item-ped-titulo{display:block;font-weight:700;font-size:.95rem;color:#14213d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-ped-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:.78rem;color:#5b6878}.item-ped-dir{display:flex;align-items:center;gap:8px;flex:0 0 auto}.item-ped-valor{font-weight:800;font-size:.98rem;color:#14213d;white-space:nowrap}.item-ped-seta{font-size:.85rem;color:#5b6878}.item-ped-detalhe{padding:0 12px 12px;border-top:1px solid #eef2f6;background:#fafbfd}.item-ped .mini{width:34px;height:34px;margin-right:0;flex:0 0 auto}.item-ped .st{padding:2px 8px;font-size:.72rem}`;
+.obs{font-size:.82rem;color:#334155;background:#f8fafc;border-left:3px solid #cbd5e1;padding:6px 8px;margin-top:6px;border-radius:4px}.lista-ped{display:flex;flex-direction:column;gap:8px;margin-top:8px}.item-ped{background:rgba(255,255,255,.96);border:1px solid #e2e7ee;border-left:5px solid #ffc400;border-radius:12px;overflow:hidden}.item-ped-resumo{width:100%;margin:0;padding:11px 12px;background:transparent;color:#17222e;border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:600}.item-ped-esq{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.item-ped-txt{min-width:0;flex:1}.item-ped-titulo{display:block;font-weight:700;font-size:.95rem;color:#14213d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-ped-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:.78rem;color:#5b6878}.item-ped-dir{display:flex;align-items:center;gap:8px;flex:0 0 auto}.item-ped-valor{font-weight:800;font-size:.98rem;color:#14213d;white-space:nowrap}.item-ped-seta{font-size:.85rem;color:#5b6878}.item-ped-detalhe{padding:0 12px 12px;border-top:1px solid #eef2f6;background:#fafbfd}.item-ped .mini{width:34px;height:34px;margin-right:0;flex:0 0 auto}.item-ped .st{padding:2px 8px;font-size:.72rem}.loja-grp{margin-top:8px}.loja-grp-btn{width:100%;margin:0;padding:11px 12px;background:#fff;color:#14213d;border:1px solid #cfd6e0;border-left:5px solid #14213d;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:700}.loja-grp-esq{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.loja-grp-txt{min-width:0;flex:1}.loja-grp-nome{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.loja-grp-sub{display:block;font-size:.78rem;color:#5b6878;font-weight:500}.loja-grp-dir{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:.95rem;font-weight:800}.loja-grp-corpo{padding:8px 0 4px}`;
 
-let logo = '', modo = 'entrar', menuConfigAberto = false, confirmarSaida = false, pedidosAbertos = new Set();
+let logo = '', modo = 'entrar', menuConfigAberto = false, confirmarSaida = false, pedidosAbertos = new Set(), lojasAbertas = new Set();
 auth.languageCode = 'pt-BR';
 const TITULO = document.querySelector('h1').textContent;
 const img = (u, c) => String(u || '').startsWith('data:image/') ? `<img class="${c}" src="${E(u)}" alt="">` : '';
@@ -163,7 +163,7 @@ function tela() {
   $('v').innerHTML = (T == 'loja'
     ? barra([['novo', 'Chamar'], ['ent', 'Entregas'], ['rec', 'Recarga'], ['perfil', 'Perfil']]) +
       sec('novo', '<div id="saldoChamada"></div><div class="c"><input id="end" placeholder="Endereço da entrega"><select id="area"></select><input id="obsPed" placeholder="Observação (ex.: troco, apto, cliente) - opcional">' + btn('chamar', '', 'Chamar entregador') + '</div>') +
-      sec('ent', '<div id="lista"></div>') +
+      sec('ent', '<div id="lista"></div>' + btn('limparLoja', '', 'Zerar pedidos finalizados/cancelados')) +
       sec('rec', '<div id="saldo"></div><div id="pix"></div>' + btn('copiar', '', 'Copiar chave Pix') + '<input id="valor" type="number" step="0.01" placeholder="Valor pago (R$)"><input id="obsRec" placeholder="Comprovante / ID Pix (opcional)">' + btn('recarregar', '', 'Já paguei') + '<div id="hist"></div>') +
       sec('perfil', formPerfil())
     : barra([['disp', 'Disponíveis'], ['ent', 'Minhas'], ['perfil', 'Perfil']]) +
@@ -264,13 +264,45 @@ function draw() {
   }
 
   if ($('resumo')) {
+    const ativos = l.filter(p => p.st != 'cancelado');
     const entregues = l.filter(p => p.st == 'entregue');
+    const brutoTotal = ativos.reduce((n, p) => n + Number(p.p || 0), 0);
     const taxaApp = entregues.reduce((n, p) => n + Number(p.t || 0), 0);
+    const repasseTotal = entregues.reduce((n, p) => n + (Number(p.p || 0) - Number(p.t || 0)), 0);
     const pendenteBoys = entregues.filter(p => !p.pagoBoy).reduce((n, p) => n + (Number(p.p || 0) - Number(p.t || 0)), 0);
     const caixaLojas = Object.values(users).filter(u => u.tipo == 'loja').reduce((n, u) => n + saldoLoja(u.id), 0);
+
+    const porLoja = {};
+    l.forEach(p => {
+      const id = p.loja || 'sem-loja';
+      if (!porLoja[id]) {
+        const u = users[id] || {};
+        porLoja[id] = { id, nome: p.lojaNome || u.nome || 'Loja', logo: p.logo || u.logo || '', pedidos: [], bruto: 0, taxa: 0, repasse: 0, entregues: 0, ocultos: 0 };
+      }
+      const g = porLoja[id];
+      g.pedidos.push(p);
+      if (p.st != 'cancelado') g.bruto += Number(p.p || 0);
+      if (p.st == 'entregue') {
+        g.entregues += 1;
+        g.taxa += Number(p.t || 0);
+        g.repasse += Number(p.p || 0) - Number(p.t || 0);
+      }
+      if (p.ocultoLoja) g.ocultos += 1;
+    });
+    const lojasOrd = Object.values(porLoja).sort((a, b) => b.bruto - a.bruto);
+
+    const listaPorLojaHtml = lojasOrd.length ? lojasOrd.map(g => {
+      const aberta = lojasAbertas.has(g.id);
+      const corpo = aberta
+        ? `<div class="loja-grp-corpo">${card(`<b>Resumo da loja</b><br>Corridas válidas: <b>${R(g.bruto)}</b> · Taxa app: <b>${R(g.taxa)}</b> · Repasse boys: <b>${R(g.repasse)}</b><br><small>Entregues: ${g.entregues} · Total registros: ${g.pedidos.length}${g.ocultos ? ' · Ocultos na loja: ' + g.ocultos : ''}</small>`)}${g.pedidos.map(p => card(info(p) + (p.ocultoLoja ? '<br><small>Oculto no app da loja (salvo no HQ)</small>' : '') + btn('apagarP', p.id, 'Apagar'))).join('')}</div>`
+        : '';
+      return `<div class="loja-grp"><button type="button" class="loja-grp-btn" data-a="toggleLoja" data-i="${E(g.id)}" aria-expanded="${aberta ? 'true' : 'false'}"><span class="loja-grp-esq">${img(g.logo, 'mini')}<span class="loja-grp-txt"><span class="loja-grp-nome">${E(g.nome)}</span><span class="loja-grp-sub">${g.pedidos.length} pedido(s) · ${g.entregues} entregue(s)</span></span></span><span class="loja-grp-dir"><span>${R(g.bruto)}</span><span>${aberta ? '▲' : '▼'}</span></span></button>${corpo}</div>`;
+    }).join('') : card('Nenhum pedido registrado.');
+
     $('resumo').innerHTML =
-      `<div class="grid2">${card('Taxa do app<br><b>' + R(taxaApp) + '</b>')}${card('A pagar (boys)<br><b>' + R(pendenteBoys) + '</b>')}${card('Entregues<br><b>' + entregues.length + '</b>')}${card('Saldo lojas<br><b>' + R(caixaLojas) + '</b>')}</div>` +
-      l.map(p => card(info(p) + btn('apagarP', p.id, 'Apagar'))).join('');
+      `<div class="grid2">${card('Volume corridas<br><b>' + R(brutoTotal) + '</b>')}${card('Taxa do app<br><b>' + R(taxaApp) + '</b>')}${card('Repasse total<br><b>' + R(repasseTotal) + '</b>')}${card('A pagar (boys)<br><b>' + R(pendenteBoys) + '</b>')}${card('Entregues<br><b>' + entregues.length + '</b>')}${card('Saldo lojas<br><b>' + R(caixaLojas) + '</b>')}</div>` +
+      '<h2>Listar por loja (toque para ver valores)</h2>' +
+      listaPorLojaHtml;
   }
 
   if ($('acertosPainel')) {
@@ -357,7 +389,7 @@ function draw() {
   };
 
   const grupo = sts => sts.map(([st, titulo]) => {
-    const g = l.filter(p => p.st == st && passaFiltro(p));
+    const g = l.filter(p => p.st == st && passaFiltro(p) && !(T == 'loja' && p.ocultoLoja));
     return g.length ? `<h2>${titulo} (${g.length})</h2><div class="lista-ped">` + g.map(um).join('') + '</div>' : '';
   }).join('') || card('Nenhum chamado no momento.');
 
@@ -428,6 +460,23 @@ const acoes = {
       await b.commit();
     }
     say('Tudo limpo.');
+  },
+  limparLoja: async () => {
+    const alvos = Object.values(ped).filter(p => p.loja == uid && !p.ocultoLoja && (p.st == 'entregue' || p.st == 'cancelado'));
+    if (!alvos.length) return say('Não há pedidos entregues ou cancelados para zerar.');
+    if (!confirm(`Zerar ${alvos.length} pedido(s) da sua tela? Eles continuam salvos no painel do administrador.`)) return;
+    for (let i = 0; i < alvos.length; i += 400) {
+      const b = writeBatch(db);
+      alvos.slice(i, i + 400).forEach(p => b.update(doc(db, 'pedidos', p.id), { ocultoLoja: true, ocultoEm: Date.now() }));
+      await b.commit();
+    }
+    pedidosAbertos.clear();
+    say('Sua tela foi zerada. Tudo continua salvo no HQ.');
+  },
+  toggleLoja: id => {
+    if (lojasAbertas.has(id)) lojasAbertas.delete(id);
+    else lojasAbertas.add(id);
+    draw();
   },
   aba: i => { aba = i; draw(); },
   copiar: async () => { if (!pix) return say('Sem chave cadastrada.'); await navigator.clipboard.writeText(pix); say('Chave copiada.'); },
@@ -590,7 +639,7 @@ document.addEventListener('click', async e => {
 
 onAuthStateChanged(auth, u => {
   subs.forEach(f => f()); subs = []; vistos = new Set(); inicio = Date.now();
-  ped = {}; partes = []; pedidosAbertos = new Set(); users = {}; rec = {}; acertos = {}; pix = ''; aba = ''; eu = null; areas = [];
+  ped = {}; partes = []; pedidosAbertos = new Set(); lojasAbertas = new Set(); users = {}; rec = {}; acertos = {}; pix = ''; aba = ''; eu = null; areas = [];
   menuConfigAberto = false; confirmarSaida = false; uid = u?.uid; say(''); tela();
   if (!uid) return;
 
